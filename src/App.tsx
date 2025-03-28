@@ -9,6 +9,8 @@ import Index from "./pages/Index";
 import Analyze from "./pages/Analyze";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
+import Teams from "./pages/Teams";
+import TeamDashboard from "./pages/TeamDashboard";
 
 const queryClient = new QueryClient();
 
@@ -23,6 +25,8 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/analyze" element={<Analyze />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/teams" element={<Teams />} />
+            <Route path="/teams/:teamId" element={<TeamDashboard />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

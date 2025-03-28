@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 export const useAnalysis = () => {
   const { toast } = useToast();
   const [analysisId, setAnalysisId] = useState<string | null>(null);
+  const [teamId, setTeamId] = useState<string | null>(null);
   const { user } = useAuth();
 
   const { data: analysisData, isLoading: analysisLoading } = useQuery({
@@ -55,6 +56,23 @@ export const useAnalysis = () => {
     enabled: !!analysisId,
   });
 
+  const { data: analysisComments, refetch: refetchComments } = useQuery({
+    queryKey: ["analysis-comments", analysisId],
+    queryFn: async () => {
+      if (!analysisId) return [];
+      
+      const { data, error } = await supabase
+        .from("analysis_comments")
+        .select("*")
+        .eq("analysis_id", analysisId)
+        .order("created_at", { ascending: true });
+        
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!analysisId,
+  });
+
   const startAnalysis = async (analysisRecord: any) => {
     if (!user) {
       toast({
@@ -66,12 +84,16 @@ export const useAnalysis = () => {
     }
 
     try {
+      // If teamId is set, add it to the analysis record
+      const analysisData = {
+        ...analysisRecord,
+        user_id: user.id,
+        team_id: teamId
+      };
+
       const { data, error } = await supabase
         .from("analyses")
-        .insert({
-          ...analysisRecord,
-          user_id: user.id  // Make sure user_id is set
-        })
+        .insert(analysisData)
         .select()
         .single();
 
@@ -138,6 +160,40 @@ export const useAnalysis = () => {
     }
   };
 
+  const addComment = async (commentText: string) => {
+    if (!analysisId || !user) return null;
+    
+    try {
+      const { data, error } = await supabase
+        .from("analysis_comments")
+        .insert({
+          analysis_id: analysisId,
+          comment_text: commentText,
+          user_id: user.id
+        })
+        .select()
+        .single();
+        
+      if (error) throw error;
+      
+      toast({
+        title: "Comment added",
+        description: "Your comment has been posted",
+      });
+      
+      refetchComments();
+      return data;
+    } catch (error) {
+      console.error("Error adding comment:", error);
+      toast({
+        title: "Error",
+        description: "Failed to add comment. Please try again.",
+        variant: "destructive",
+      });
+      return null;
+    }
+  };
+
   const toggleInsightCompletion = async (insightId: string, isCompleted: boolean) => {
     try {
       const { error } = await supabase
@@ -194,11 +250,15 @@ export const useAnalysis = () => {
   return {
     analysisId,
     setAnalysisId,
+    teamId,
+    setTeamId,
     analysisData,
     analysisLoading,
     savedInsights,
+    analysisComments,
     startAnalysis,
     saveInsight,
+    addComment,
     toggleInsightCompletion,
     deleteInsight,
     resetAnalysis,

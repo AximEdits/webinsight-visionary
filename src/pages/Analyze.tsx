@@ -1,11 +1,12 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Globe, FileCode, Settings, Sliders } from "lucide-react";
+import { Globe, FileCode, Settings, Sliders, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useAnalysis } from "@/hooks/useAnalysis";
+import { useTeams } from "@/hooks/useTeams";
 import MultiModelAnalysisResults from "@/components/MultiModelAnalysisResults";
 import UrlAnalysisForm from "@/components/analyze/UrlAnalysisForm";
 import HtmlAnalysisForm from "@/components/analyze/HtmlAnalysisForm";
@@ -19,13 +20,16 @@ const Analyze = () => {
   const [settingsTab, setSettingsTab] = useState("analyze");
   const [customizationOpen, setCustomizationOpen] = useState(false);
   const [selectedPreset, setSelectedPreset] = useState<AnalysisPreset | null>(null);
+  const { userTeams } = useTeams();
   
   const { 
     analysisId, 
     analysisData, 
     analysisLoading,
     startAnalysis, 
-    resetAnalysis 
+    resetAnalysis,
+    teamId,
+    setTeamId
   } = useAnalysis();
 
   const handleUrlSubmit = async (values: { url: string; analysisType: "quick" | "deep" }) => {
@@ -48,6 +52,10 @@ const Analyze = () => {
 
   const handlePresetSelected = (preset: AnalysisPreset) => {
     setSelectedPreset(preset);
+  };
+
+  const handleTeamSelected = (selectedTeamId: string | null) => {
+    setTeamId(selectedTeamId);
   };
 
   if (authLoading) {
@@ -87,6 +95,8 @@ const Analyze = () => {
                   <CustomizationManager 
                     onPresetSelected={handlePresetSelected}
                     selectedPreset={selectedPreset}
+                    onTeamSelected={handleTeamSelected}
+                    selectedTeamId={teamId}
                   />
                 </div>
               )}
@@ -99,15 +109,27 @@ const Analyze = () => {
                       Enter a URL or paste HTML to analyze web content
                     </CardDescription>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setCustomizationOpen(!customizationOpen)}
-                    className="flex items-center gap-1"
-                  >
-                    <Sliders className="h-4 w-4" />
-                    <span>Customize</span>
-                  </Button>
+                  <div className="flex gap-2">
+                    {userTeams && userTeams.length > 0 && teamId && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex items-center gap-1"
+                      >
+                        <Users className="h-4 w-4" />
+                        <span>Team Analysis</span>
+                      </Button>
+                    )}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCustomizationOpen(!customizationOpen)}
+                      className="flex items-center gap-1"
+                    >
+                      <Sliders className="h-4 w-4" />
+                      <span>Customize</span>
+                    </Button>
+                  </div>
                 </CardHeader>
                 <CardContent>
                   {selectedPreset && (

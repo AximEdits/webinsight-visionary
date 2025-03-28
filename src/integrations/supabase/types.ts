@@ -17,6 +17,7 @@ export type Database = {
           html_content: string | null
           id: string
           status: string
+          team_id: string | null
           updated_at: string
           url: string | null
           user_id: string
@@ -28,6 +29,7 @@ export type Database = {
           html_content?: string | null
           id?: string
           status?: string
+          team_id?: string | null
           updated_at?: string
           url?: string | null
           user_id: string
@@ -39,11 +41,55 @@ export type Database = {
           html_content?: string | null
           id?: string
           status?: string
+          team_id?: string | null
           updated_at?: string
           url?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "analyses_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "team_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      analysis_comments: {
+        Row: {
+          analysis_id: string
+          comment_text: string
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          analysis_id: string
+          comment_text: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          analysis_id?: string
+          comment_text?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "analysis_comments_analysis_id_fkey"
+            columns: ["analysis_id"]
+            isOneToOne: false
+            referencedRelation: "analyses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       analysis_presets: {
         Row: {
@@ -208,6 +254,207 @@ export type Database = {
           },
         ]
       }
+      task_assignments: {
+        Row: {
+          analysis_id: string
+          assigned_by: string
+          assigned_to: string
+          created_at: string
+          due_date: string | null
+          id: string
+          priority: string
+          status: string
+          task_description: string
+          team_id: string
+          updated_at: string
+        }
+        Insert: {
+          analysis_id: string
+          assigned_by: string
+          assigned_to: string
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          priority: string
+          status?: string
+          task_description: string
+          team_id: string
+          updated_at?: string
+        }
+        Update: {
+          analysis_id?: string
+          assigned_by?: string
+          assigned_to?: string
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          priority?: string
+          status?: string
+          task_description?: string
+          team_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_assignments_analysis_id_fkey"
+            columns: ["analysis_id"]
+            isOneToOne: false
+            referencedRelation: "analyses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_assignments_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "team_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_activities: {
+        Row: {
+          activity_details: Json
+          activity_type: string
+          created_at: string
+          id: string
+          team_id: string
+          user_id: string
+        }
+        Insert: {
+          activity_details: Json
+          activity_type: string
+          created_at?: string
+          id?: string
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          activity_details?: Json
+          activity_type?: string
+          created_at?: string
+          id?: string
+          team_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_activities_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "team_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_api_usage: {
+        Row: {
+          cost_estimate: number
+          created_at: string
+          id: string
+          request_count: number
+          service_name: string
+          team_id: string
+          tokens_used: number
+          updated_at: string
+          usage_date: string
+          user_id: string
+        }
+        Insert: {
+          cost_estimate?: number
+          created_at?: string
+          id?: string
+          request_count?: number
+          service_name: string
+          team_id: string
+          tokens_used?: number
+          updated_at?: string
+          usage_date?: string
+          user_id: string
+        }
+        Update: {
+          cost_estimate?: number
+          created_at?: string
+          id?: string
+          request_count?: number
+          service_name?: string
+          team_id?: string
+          tokens_used?: number
+          updated_at?: string
+          usage_date?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_api_usage_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "team_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_members: {
+        Row: {
+          created_at: string
+          id: string
+          role: string
+          team_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: string
+          team_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: string
+          team_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "team_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_workspaces: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          owner_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          owner_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_api_keys: {
         Row: {
           api_key: string
@@ -243,7 +490,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      record_team_api_usage: {
+        Args: {
+          _team_id: string
+          _service_name: string
+          _tokens_used: number
+          _cost_estimate?: number
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

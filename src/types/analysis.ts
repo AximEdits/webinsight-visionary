@@ -11,6 +11,7 @@ export type AnalysisData = {
   created_at: string;
   updated_at: string;
   completed_at: string | null;
+  team_id: string | null;
   analysis_results: {
     id: string;
     analysis_id: string;
@@ -79,3 +80,66 @@ export type CustomPrompt = {
   updated_at: string;
 };
 
+// Team workspace types
+export type TeamWorkspace = {
+  id: string;
+  name: string;
+  description: string | null;
+  owner_id: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type TeamMember = {
+  id: string;
+  team_id: string;
+  user_id: string;
+  role: 'owner' | 'admin' | 'member' | 'viewer';
+  created_at: string;
+  updated_at: string;
+};
+
+export type AnalysisComment = {
+  id: string;
+  analysis_id: string;
+  user_id: string;
+  comment_text: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type TaskAssignment = {
+  id: string;
+  team_id: string;
+  analysis_id: string;
+  assigned_by: string;
+  assigned_to: string;
+  task_description: string;
+  priority: 'high' | 'medium' | 'low';
+  status: 'pending' | 'in_progress' | 'completed' | 'cancelled';
+  due_date: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type TeamActivity = {
+  id: string;
+  team_id: string;
+  user_id: string;
+  activity_type: string;
+  activity_details: any;
+  created_at: string;
+};
+
+export type TeamApiUsage = {
+  id: string;
+  team_id: string;
+  user_id: string;
+  service_name: string;
+  tokens_used: number;
+  cost_estimate: number;
+  request_count: number;
+  usage_date: string;
+  created_at: string;
+  updated_at: string;
+};
