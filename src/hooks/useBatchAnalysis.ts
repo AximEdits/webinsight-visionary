@@ -43,8 +43,8 @@ export const useBatchAnalysis = () => {
   });
   const [isProcessingCancelled, setIsProcessingCancelled] = useState(false);
 
-  // Get all batch analyses for the current user
-  const { data: batchAnalyses, refetch: refetchBatchAnalyses } = useQuery({
+  // Get all batch analyses for the current user - Fixing type instantiation issue
+  const batchAnalysesQuery = useQuery({
     queryKey: ["batch-analyses", user?.id],
     queryFn: async () => {
       if (!user) return [];
@@ -57,10 +57,13 @@ export const useBatchAnalysis = () => {
         .order("created_at", { ascending: false });
         
       if (error) throw error;
-      return data as BatchAnalysis[];
+      return (data || []) as BatchAnalysis[];
     },
     enabled: !!user
   });
+
+  // Expose data, refetch method for batch analyses
+  const { data: batchAnalyses, refetch: refetchBatchAnalyses } = batchAnalysesQuery;
 
   // Start a new batch analysis
   const startBatchAnalysis = async (items: QueueItem[], analysisType: AnalysisType = "quick") => {
