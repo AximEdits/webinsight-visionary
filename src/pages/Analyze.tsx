@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -52,7 +51,6 @@ const Analyze = () => {
     },
   });
 
-  // Define a proper type for the analysis data
   type AnalysisData = {
     id: string;
     user_id: string;
@@ -86,8 +84,8 @@ const Analyze = () => {
       return analysis as AnalysisData;
     },
     enabled: !!analysisId,
-    refetchInterval: (data) => {
-      if (!data || data.status === "completed") return false;
+    refetchInterval: (queryData) => {
+      if (!queryData || queryData.status === "completed") return false;
       return 2000; // Poll every 2 seconds if not completed
     },
   });
@@ -123,7 +121,6 @@ const Analyze = () => {
         description: "Your webpage is being analyzed",
       });
 
-      // Trigger the analysis function
       await supabase.functions.invoke("analyze-content", {
         body: { analysisId: data.id },
       });
@@ -168,7 +165,6 @@ const Analyze = () => {
         description: "Your HTML content is being analyzed",
       });
 
-      // Trigger the analysis function
       await supabase.functions.invoke("analyze-content", {
         body: { analysisId: data.id },
       });
