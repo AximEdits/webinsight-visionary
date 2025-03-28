@@ -26,7 +26,10 @@ export const useAnalysis = () => {
       return analysis as AnalysisData;
     },
     enabled: !!analysisId,
-    refetchInterval: (data: AnalysisData | undefined) => {
+    refetchInterval: (query) => {
+      // Get data from the query object
+      const data = query.state.data as AnalysisData | undefined;
+      
       // Check if we have valid data before attempting to use it
       if (!data) return false;
       
