@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -25,7 +26,7 @@ export const useAnalysis = () => {
       return analysis as AnalysisData;
     },
     enabled: !!analysisId,
-    refetchInterval: (data) => {
+    refetchInterval: (data: AnalysisData | undefined) => {
       // Check if we have valid data before attempting to use it
       if (!data) return false;
       
