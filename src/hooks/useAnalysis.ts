@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { AnalysisData } from "@/types/analysis";
+import { AnalysisData, SavedInsight } from "@/types/analysis";
 
 export const useAnalysis = () => {
   const { toast } = useToast();
@@ -34,6 +34,23 @@ export const useAnalysis = () => {
       // Poll every 2 seconds if not completed
       return analysis.status === "completed" ? false : 2000;
     },
+  });
+
+  const { data: savedInsights, refetch: refetchSavedInsights } = useQuery({
+    queryKey: ["saved-insights", analysisId],
+    queryFn: async () => {
+      if (!analysisId) return [];
+      
+      const { data, error } = await supabase
+        .from("saved_insights")
+        .select("*")
+        .eq("analysis_id", analysisId)
+        .order("created_at", { ascending: false });
+        
+      if (error) throw error;
+      return data as SavedInsight[];
+    },
+    enabled: !!analysisId,
   });
 
   const startAnalysis = async (analysisRecord: any) => {
@@ -68,6 +85,89 @@ export const useAnalysis = () => {
     }
   };
 
+  const saveInsight = async (insightText: string, priority: "high" | "medium" | "low") => {
+    if (!analysisId) return null;
+    
+    try {
+      const { data, error } = await supabase
+        .from("saved_insights")
+        .insert({
+          analysis_id: analysisId,
+          insight_text: insightText,
+          priority,
+        })
+        .select()
+        .single();
+        
+      if (error) throw error;
+      
+      toast({
+        title: "Insight saved",
+        description: "Your insight has been added to your task list",
+      });
+      
+      refetchSavedInsights();
+      return data;
+    } catch (error) {
+      console.error("Error saving insight:", error);
+      toast({
+        title: "Error",
+        description: "Failed to save insight. Please try again.",
+        variant: "destructive",
+      });
+      return null;
+    }
+  };
+
+  const toggleInsightCompletion = async (insightId: string, isCompleted: boolean) => {
+    try {
+      const { error } = await supabase
+        .from("saved_insights")
+        .update({ is_completed: isCompleted, updated_at: new Date().toISOString() })
+        .eq("id", insightId);
+        
+      if (error) throw error;
+      
+      refetchSavedInsights();
+      return true;
+    } catch (error) {
+      console.error("Error updating insight:", error);
+      toast({
+        title: "Error",
+        description: "Failed to update insight. Please try again.",
+        variant: "destructive",
+      });
+      return false;
+    }
+  };
+
+  const deleteInsight = async (insightId: string) => {
+    try {
+      const { error } = await supabase
+        .from("saved_insights")
+        .delete()
+        .eq("id", insightId);
+        
+      if (error) throw error;
+      
+      toast({
+        title: "Insight deleted",
+        description: "Your insight has been removed",
+      });
+      
+      refetchSavedInsights();
+      return true;
+    } catch (error) {
+      console.error("Error deleting insight:", error);
+      toast({
+        title: "Error",
+        description: "Failed to delete insight. Please try again.",
+        variant: "destructive",
+      });
+      return false;
+    }
+  };
+
   const resetAnalysis = () => {
     setAnalysisId(null);
   };
@@ -77,7 +177,11 @@ export const useAnalysis = () => {
     setAnalysisId,
     analysisData,
     analysisLoading,
+    savedInsights,
     startAnalysis,
+    saveInsight,
+    toggleInsightCompletion,
+    deleteInsight,
     resetAnalysis,
   };
 };

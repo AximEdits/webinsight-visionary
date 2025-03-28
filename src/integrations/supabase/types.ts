@@ -48,21 +48,39 @@ export type Database = {
       analysis_results: {
         Row: {
           analysis_id: string
+          audience_alignment: Json | null
+          content_structure: Json | null
           created_at: string
           id: string
+          prioritized_insights: Json | null
           result_data: Json
+          semantic_analysis: Json | null
+          sentiment_tone: Json | null
+          seo_optimization: Json | null
         }
         Insert: {
           analysis_id: string
+          audience_alignment?: Json | null
+          content_structure?: Json | null
           created_at?: string
           id?: string
+          prioritized_insights?: Json | null
           result_data: Json
+          semantic_analysis?: Json | null
+          sentiment_tone?: Json | null
+          seo_optimization?: Json | null
         }
         Update: {
           analysis_id?: string
+          audience_alignment?: Json | null
+          content_structure?: Json | null
           created_at?: string
           id?: string
+          prioritized_insights?: Json | null
           result_data?: Json
+          semantic_analysis?: Json | null
+          sentiment_tone?: Json | null
+          seo_optimization?: Json | null
         }
         Relationships: [
           {
@@ -73,6 +91,77 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      saved_insights: {
+        Row: {
+          analysis_id: string
+          created_at: string
+          id: string
+          insight_text: string
+          is_completed: boolean
+          priority: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          analysis_id: string
+          created_at?: string
+          id?: string
+          insight_text: string
+          is_completed?: boolean
+          priority: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          analysis_id?: string
+          created_at?: string
+          id?: string
+          insight_text?: string
+          is_completed?: boolean
+          priority?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_insights_analysis_id_fkey"
+            columns: ["analysis_id"]
+            isOneToOne: false
+            referencedRelation: "analyses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_api_keys: {
+        Row: {
+          api_key: string
+          created_at: string
+          id: string
+          is_active: boolean
+          service_name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          api_key: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          service_name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          api_key?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          service_name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
     }
     Views: {
