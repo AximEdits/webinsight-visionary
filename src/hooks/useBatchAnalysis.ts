@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -14,7 +15,7 @@ interface BatchStatus {
 
 interface QueueItem {
   url: string;
-  analysisType: "quick" | "standard" | "deep";
+  analysisType: AnalysisType;
   priority?: number;
   id?: string;
 }
@@ -62,7 +63,7 @@ export const useBatchAnalysis = () => {
   });
 
   // Start a new batch analysis
-  const startBatchAnalysis = async (items: QueueItem[], analysisType: "quick" | "standard" | "deep" = "quick") => {
+  const startBatchAnalysis = async (items: QueueItem[], analysisType: AnalysisType = "quick") => {
     if (!user) {
       toast({
         title: "Error",
@@ -102,7 +103,7 @@ export const useBatchAnalysis = () => {
   };
 
   // Process the queue with intelligent chunking
-  const processQueue = async (items: QueueItem[], analysisType: "quick" | "standard" | "deep") => {
+  const processQueue = async (items: QueueItem[], analysisType: AnalysisType) => {
     // Calculate how many items to process in parallel
     // Start with a conservative number for parallel processing
     const batchSize = 3;
@@ -184,7 +185,7 @@ export const useBatchAnalysis = () => {
   };
 
   // Process a single item in the queue
-  const processItem = async (item: QueueItem, analysisType: "quick" | "standard" | "deep"): Promise<string | null> => {
+  const processItem = async (item: QueueItem, analysisType: AnalysisType): Promise<string | null> => {
     try {
       // Insert analysis record
       const { data, error } = await supabase

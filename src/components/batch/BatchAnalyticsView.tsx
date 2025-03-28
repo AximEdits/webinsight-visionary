@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -94,10 +95,10 @@ const BatchAnalyticsView = ({ analysisIds }: BatchAnalyticsViewProps) => {
       
       // Transform the data to match AnalysisData structure
       return data.map(item => {
-        const analysisResults = item.analysis_results?.map(result => ({
+        const analysisResults = (item.analysis_results || []).map((result: any) => ({
           ...result,
           result_data: result.result_data || {}
-        })) || [];
+        }));
         
         return {
           id: item.id,
@@ -123,34 +124,37 @@ const BatchAnalyticsView = ({ analysisIds }: BatchAnalyticsViewProps) => {
     const readingLevels: Record<string, number> = {};
     
     batchAnalyses.forEach(analysis => {
-      if (!analysis.analysis_results?.result_data) return;
+      // Safely access analysis results
+      const results = analysis.analysis_results || [];
       
-      // Content type
-      const tone = analysis.analysis_results.result_data.content_tone;
-      if (tone) {
-        contentTypes[tone] = (contentTypes[tone] || 0) + 1;
-      }
-      
-      // SEO score
-      if (analysis.analysis_results.seo_optimization?.seo_score) {
-        seoScores.push(analysis.analysis_results.seo_optimization.seo_score);
-      } else if (analysis.analysis_results.result_data.seo_quick_check?.seo_score) {
-        seoScores.push(analysis.analysis_results.result_data.seo_quick_check.seo_score);
-      }
-      
-      // Sentiment
-      if (analysis.analysis_results.sentiment_tone?.overall_sentiment) {
-        const sentiment = analysis.analysis_results.sentiment_tone.overall_sentiment;
-        sentiments[sentiment] = (sentiments[sentiment] || 0) + 1;
-      }
-      
-      // Readability
-      if (analysis.analysis_results.semantic_analysis?.readability_level) {
-        const level = analysis.analysis_results.semantic_analysis.readability_level;
-        readingLevels[level] = (readingLevels[level] || 0) + 1;
-      } else if (analysis.analysis_results.result_data.readability_quick_check?.reading_level) {
-        const level = analysis.analysis_results.result_data.readability_quick_check.reading_level;
-        readingLevels[level] = (readingLevels[level] || 0) + 1;
+      for (const result of results) {
+        // Content type
+        const tone = result.result_data?.content_tone;
+        if (tone) {
+          contentTypes[tone] = (contentTypes[tone] || 0) + 1;
+        }
+        
+        // SEO score
+        if (result.seo_optimization?.seo_score) {
+          seoScores.push(result.seo_optimization.seo_score);
+        } else if (result.result_data?.seo_quick_check?.seo_score) {
+          seoScores.push(result.result_data.seo_quick_check.seo_score);
+        }
+        
+        // Sentiment
+        if (result.sentiment_tone?.overall_sentiment) {
+          const sentiment = result.sentiment_tone.overall_sentiment;
+          sentiments[sentiment] = (sentiments[sentiment] || 0) + 1;
+        }
+        
+        // Readability
+        if (result.semantic_analysis?.readability_level) {
+          const level = result.semantic_analysis.readability_level;
+          readingLevels[level] = (readingLevels[level] || 0) + 1;
+        } else if (result.result_data?.readability_quick_check?.reading_level) {
+          const level = result.result_data.readability_quick_check.reading_level;
+          readingLevels[level] = (readingLevels[level] || 0) + 1;
+        }
       }
     });
     

@@ -14,7 +14,7 @@ import { AnalysisType } from "@/types/analysis";
 
 const urlSchema = z.object({
   url: z.string().url({ message: "Please enter a valid URL" }),
-  analysisType: z.enum(["quick", "deep"]),
+  analysisType: z.enum(["quick", "standard", "deep"]),
 });
 
 type UrlAnalysisFormProps = {
@@ -31,7 +31,7 @@ const UrlAnalysisForm = ({ onSubmit }: UrlAnalysisFormProps) => {
     resolver: zodResolver(urlSchema),
     defaultValues: {
       url: "",
-      analysisType: "quick" as AnalysisType,
+      analysisType: "quick",
     },
   });
 
@@ -103,6 +103,16 @@ const UrlAnalysisForm = ({ onSubmit }: UrlAnalysisFormProps) => {
                       <label className="flex items-center space-x-2 cursor-pointer">
                         <input
                           type="radio"
+                          value="standard"
+                          checked={field.value === "standard"}
+                          onChange={() => field.onChange("standard")}
+                          className="w-4 h-4 text-primary"
+                        />
+                        <span>Standard Analysis</span>
+                      </label>
+                      <label className="flex items-center space-x-2 cursor-pointer">
+                        <input
+                          type="radio"
                           value="deep"
                           checked={field.value === "deep"}
                           onChange={() => field.onChange("deep")}
@@ -122,7 +132,8 @@ const UrlAnalysisForm = ({ onSubmit }: UrlAnalysisFormProps) => {
         <div className="flex justify-center">
           <Button type="submit" size="lg" className="w-full sm:w-auto">
             <Zap className="mr-2 h-4 w-4" />
-            {form.getValues("analysisType") === "quick" ? "Quick Analysis" : "Deep Analysis"}
+            {form.getValues("analysisType") === "quick" ? "Quick Analysis" : 
+             form.getValues("analysisType") === "standard" ? "Standard Analysis" : "Deep Analysis"}
           </Button>
         </div>
       </form>

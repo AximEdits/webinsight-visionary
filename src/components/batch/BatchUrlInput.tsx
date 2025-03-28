@@ -6,10 +6,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useBatchAnalysis } from "@/hooks/useBatchAnalysis";
 import { ChevronRight, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AnalysisType } from "@/types/analysis";
 
 const BatchUrlInput = () => {
   const [urlText, setUrlText] = useState("");
-  const [analysisType, setAnalysisType] = useState<"quick" | "standard" | "deep">("quick");
+  const [analysisType, setAnalysisType] = useState<AnalysisType>("quick");
   const { startBatchAnalysis } = useBatchAnalysis();
   const [error, setError] = useState("");
 
@@ -77,7 +78,7 @@ const BatchUrlInput = () => {
           <label htmlFor="analysis-type" className="text-sm font-medium block mb-2">
             Analysis Depth
           </label>
-          <Select value={analysisType} onValueChange={(value) => setAnalysisType(value as "quick" | "standard" | "deep")}>
+          <Select value={analysisType} onValueChange={(value) => setAnalysisType(value as AnalysisType)}>
             <SelectTrigger id="analysis-type">
               <SelectValue placeholder="Select analysis type" />
             </SelectTrigger>
