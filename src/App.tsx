@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index";
 import Analyze from "./pages/Analyze";
+import BatchAnalyze from "./pages/BatchAnalyze";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import Teams from "./pages/Teams";
@@ -25,6 +26,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/analyze" element={<Analyze />} />
+            <Route path="/batch" element={<BatchAnalyze />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/teams" element={<Teams />} />
             <Route path="/teams/:teamId" element={<TeamDashboard />} />
