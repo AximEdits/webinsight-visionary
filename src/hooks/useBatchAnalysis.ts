@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -42,8 +43,8 @@ export const useBatchAnalysis = () => {
   });
   const [isProcessingCancelled, setIsProcessingCancelled] = useState(false);
 
-  // Get all batch analyses for the current user - Fixing type instantiation issue
-  const batchAnalysesQuery = useQuery({
+  // Get all batch analyses for the current user - Fixed type instantiation issue
+  const batchAnalysesQuery = useQuery<BatchAnalysis[], Error>({
     queryKey: ["batch-analyses", user?.id],
     queryFn: async () => {
       if (!user) return [] as BatchAnalysis[];
