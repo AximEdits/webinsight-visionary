@@ -52,6 +52,25 @@ const Analyze = () => {
     },
   });
 
+  // Define a proper type for the analysis data
+  type AnalysisData = {
+    id: string;
+    user_id: string;
+    url: string | null;
+    html_content: string | null;
+    status: string;
+    analysis_type: string;
+    created_at: string;
+    updated_at: string;
+    completed_at: string | null;
+    analysis_results: {
+      id: string;
+      analysis_id: string;
+      result_data: any;
+      created_at: string;
+    }[];
+  };
+
   const { data: analysisData, isLoading: analysisLoading } = useQuery({
     queryKey: ["analysis", analysisId],
     queryFn: async () => {
@@ -64,11 +83,11 @@ const Analyze = () => {
         .single();
         
       if (error) throw error;
-      return analysis;
+      return analysis as AnalysisData;
     },
     enabled: !!analysisId,
     refetchInterval: (data) => {
-      if (data?.status === "completed") return false;
+      if (!data || data.status === "completed") return false;
       return 2000; // Poll every 2 seconds if not completed
     },
   });
