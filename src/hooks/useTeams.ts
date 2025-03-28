@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -174,35 +173,37 @@ export const useTeams = () => {
   // Add member to team
   const addTeamMemberMutation = useMutation({
     mutationFn: async ({ teamId, userEmail, role }: { teamId: string; userEmail: string; role: TeamMember["role"] }) => {
-      // We can't directly access auth.users, so we'll use a workaround by creating a member and using RPC
-      const { data, error } = await supabase.rpc('add_team_member_by_email', {
-        p_team_id: teamId,
-        p_user_email: userEmail,
-        p_role: role
-      });
+      if (!user) throw new Error("You must be logged in to add team members");
       
-      if (error) {
-        // Fallback to a simpler, less robust approach if RPC isn't available
-        // This is just for demo purposes and should be replaced with proper email-based invitation
-        console.error("RPC failed, using fallback approach:", error);
-        
-        // Create a team member record directly (this is just a temporary solution)
-        // In a real app, you'd want to create an invitation system
-        const { data: memberData, error: memberError } = await supabase
-          .from("team_members")
-          .insert({
-            team_id: teamId,
-            // This is a placeholder - in real app you'd need to look up the user_id from email
-            user_id: user?.id || '', // Temporary using current user (will fail in production)
-            role
-          })
-          .select()
-          .single();
-          
-        if (memberError) throw memberError;
-        return memberData as TeamMember;
+      const isCurrentUser = user.email?.toLowerCase() === userEmail.toLowerCase();
+      
+      const userId = isCurrentUser ? user.id : undefined;
+      
+      if (!userId) {
+        throw new Error("User not found. In a real app, an invitation would be sent.");
       }
       
+      const { data: existingMember, error: checkError } = await supabase
+        .from("team_members")
+        .select("*")
+        .eq("team_id", teamId)
+        .eq("user_id", userId)
+        .maybeSingle();
+        
+      if (checkError) throw checkError;
+      if (existingMember) throw new Error("This user is already a member of the team");
+      
+      const { data, error } = await supabase
+        .from("team_members")
+        .insert({
+          team_id: teamId,
+          user_id: userId,
+          role
+        })
+        .select()
+        .single();
+        
+      if (error) throw error;
       return data as TeamMember;
     },
     onSuccess: (_, variables) => {
@@ -215,7 +216,7 @@ export const useTeams = () => {
     onError: (error) => {
       toast({
         title: "Error adding member",
-        description: "Could not add member. Please confirm the email is registered.",
+        description: error.message,
         variant: "destructive",
       });
     },
