@@ -1,4 +1,3 @@
-
 export type AnalysisType = "quick" | "deep";
 
 export type AnalysisData = {
@@ -88,6 +87,7 @@ export type TeamWorkspace = {
   owner_id: string;
   created_at: string;
   updated_at: string;
+  member_role?: string; // Used for displaying role in teams list
 };
 
 export type TeamMember = {
