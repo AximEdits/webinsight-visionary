@@ -44,9 +44,9 @@ export const useBatchAnalysis = () => {
   const [isProcessingCancelled, setIsProcessingCancelled] = useState(false);
 
   // Get all batch analyses for the current user
-  const batchAnalysesQuery = useQuery({
+  const batchAnalysesQuery = useQuery<BatchAnalysis[]>({
     queryKey: ["batch-analyses", user?.id],
-    queryFn: async (): Promise<BatchAnalysis[]> => {
+    queryFn: async () => {
       if (!user) return [];
       
       const { data, error } = await supabase
