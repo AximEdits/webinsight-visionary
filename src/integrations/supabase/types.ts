@@ -9,7 +9,71 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      analyses: {
+        Row: {
+          analysis_type: string
+          completed_at: string | null
+          created_at: string
+          html_content: string | null
+          id: string
+          status: string
+          updated_at: string
+          url: string | null
+          user_id: string
+        }
+        Insert: {
+          analysis_type: string
+          completed_at?: string | null
+          created_at?: string
+          html_content?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          url?: string | null
+          user_id: string
+        }
+        Update: {
+          analysis_type?: string
+          completed_at?: string | null
+          created_at?: string
+          html_content?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          url?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      analysis_results: {
+        Row: {
+          analysis_id: string
+          created_at: string
+          id: string
+          result_data: Json
+        }
+        Insert: {
+          analysis_id: string
+          created_at?: string
+          id?: string
+          result_data: Json
+        }
+        Update: {
+          analysis_id?: string
+          created_at?: string
+          id?: string
+          result_data?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "analysis_results_analysis_id_fkey"
+            columns: ["analysis_id"]
+            isOneToOne: false
+            referencedRelation: "analyses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
