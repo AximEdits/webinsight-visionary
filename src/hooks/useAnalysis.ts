@@ -25,6 +25,7 @@ export const useAnalysis = () => {
     },
     enabled: !!analysisId,
     refetchInterval: (data) => {
+      // Fix: Check if data exists and then access the status property
       if (!data || data.status === "completed") return false;
       return 2000; // Poll every 2 seconds if not completed
     },
