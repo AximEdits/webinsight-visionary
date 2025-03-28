@@ -24,11 +24,15 @@ export const useAnalysis = () => {
       return analysis as AnalysisData;
     },
     enabled: !!analysisId,
-    refetchInterval: (queryData) => {
-      // The parameter here is the query result object, not the actual data
-      // We need to access the data property first to get to the analysis data
-      if (!queryData || !queryData.data) return false;
-      return queryData.data.status === "completed" ? false : 2000; // Poll every 2 seconds if not completed
+    refetchInterval: (data) => {
+      // Check if we have valid data before attempting to use it
+      if (!data) return false;
+      
+      // Access the actual analysis data from the query result
+      const analysis = data as unknown as AnalysisData;
+      
+      // Poll every 2 seconds if not completed
+      return analysis.status === "completed" ? false : 2000;
     },
   });
 
