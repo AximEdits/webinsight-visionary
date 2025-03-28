@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -47,7 +46,7 @@ export const useBatchAnalysis = () => {
   const batchAnalysesQuery = useQuery({
     queryKey: ["batch-analyses", user?.id],
     queryFn: async () => {
-      if (!user) return [];
+      if (!user) return [] as BatchAnalysis[];
       
       const { data, error } = await supabase
         .from("analyses")
