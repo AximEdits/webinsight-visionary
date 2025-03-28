@@ -1,5 +1,5 @@
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, QueryObserverResult, RefetchOptions, RefetchQueryFilters } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { BatchAnalysis } from "./types";
@@ -8,7 +8,12 @@ export const useBatchData = () => {
   const { user } = useAuth();
 
   // Get all batch analyses for the current user
-  const batchAnalysesQuery = useQuery<BatchAnalysis[], Error>({
+  const batchAnalysesQuery = useQuery<
+    BatchAnalysis[],
+    Error,
+    BatchAnalysis[],
+    string[]
+  >({
     queryKey: ["batch-analyses", user?.id],
     queryFn: async (): Promise<BatchAnalysis[]> => {
       if (!user) return [];
