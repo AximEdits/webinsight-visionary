@@ -43,11 +43,11 @@ export const useBatchAnalysis = () => {
   });
   const [isProcessingCancelled, setIsProcessingCancelled] = useState(false);
 
-  // Get all batch analyses for the current user - Fixed type instantiation issue
-  const batchAnalysesQuery = useQuery<BatchAnalysis[], Error>({
+  // Get all batch analyses for the current user
+  const batchAnalysesQuery = useQuery({
     queryKey: ["batch-analyses", user?.id],
-    queryFn: async () => {
-      if (!user) return [] as BatchAnalysis[];
+    queryFn: async (): Promise<BatchAnalysis[]> => {
+      if (!user) return [];
       
       const { data, error } = await supabase
         .from("analyses")
