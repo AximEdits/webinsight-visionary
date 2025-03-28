@@ -1,9 +1,9 @@
-
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { AnalysisType } from "@/types/analysis";
 
 interface BatchStatus {
   total: number;
@@ -17,6 +17,14 @@ interface QueueItem {
   analysisType: "quick" | "standard" | "deep";
   priority?: number;
   id?: string;
+}
+
+interface BatchAnalysis {
+  id: string;
+  url: string | null;
+  status: string;
+  analysis_type: string;
+  created_at: string;
 }
 
 export const useBatchAnalysis = () => {
@@ -48,7 +56,7 @@ export const useBatchAnalysis = () => {
         .order("created_at", { ascending: false });
         
       if (error) throw error;
-      return data;
+      return data as BatchAnalysis[];
     },
     enabled: !!user
   });

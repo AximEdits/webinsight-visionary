@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,26 +24,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
+import { AnalysisData } from "@/types/analysis";
 
 interface BatchAnalyticsViewProps {
   analysisIds?: string[];
-}
-
-interface AnalysisData {
-  id: string;
-  url: string;
-  status: string;
-  analysis_type: string;
-  created_at: string;
-  analysis_results?: {
-    result_data: any;
-    content_structure?: any;
-    semantic_analysis?: any;
-    sentiment_tone?: any;
-    seo_optimization?: any;
-    audience_alignment?: any;
-    prioritized_insights?: any;
-  };
 }
 
 const BatchAnalyticsView = ({ analysisIds }: BatchAnalyticsViewProps) => {
@@ -108,7 +91,23 @@ const BatchAnalyticsView = ({ analysisIds }: BatchAnalyticsViewProps) => {
         .eq("status", "completed");
         
       if (error) throw error;
-      return data as AnalysisData[];
+      
+      // Transform the data to match AnalysisData structure
+      return data.map(item => {
+        const analysisResults = item.analysis_results?.map(result => ({
+          ...result,
+          result_data: result.result_data || {}
+        })) || [];
+        
+        return {
+          id: item.id,
+          url: item.url,
+          status: item.status,
+          analysis_type: item.analysis_type,
+          created_at: item.created_at,
+          analysis_results: analysisResults
+        } as AnalysisData;
+      });
     },
     enabled: !!(selectedBatchId || analysisIds?.length)
   });

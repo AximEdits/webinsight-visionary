@@ -1,19 +1,19 @@
-export type AnalysisType = "quick" | "deep";
+export type AnalysisType = "quick" | "standard" | "deep";
 
 export type AnalysisData = {
   id: string;
-  user_id: string;
+  user_id?: string;
   url: string | null;
-  html_content: string | null;
+  html_content?: string | null;
   status: string;
   analysis_type: string;
   created_at: string;
-  updated_at: string;
-  completed_at: string | null;
-  team_id: string | null;
+  updated_at?: string;
+  completed_at?: string | null;
+  team_id?: string | null;
   analysis_results: {
-    id: string;
-    analysis_id: string;
+    id?: string;
+    analysis_id?: string;
     result_data: any;
     content_structure?: any;
     semantic_analysis?: any;
@@ -21,8 +21,9 @@ export type AnalysisData = {
     seo_optimization?: any;
     audience_alignment?: any;
     prioritized_insights?: any;
-    created_at: string;
+    created_at?: string;
   }[];
+  is_batch?: boolean;
 };
 
 export type SavedInsight = {
@@ -79,7 +80,6 @@ export type CustomPrompt = {
   updated_at: string;
 };
 
-// Team workspace types
 export type TeamWorkspace = {
   id: string;
   name: string;
