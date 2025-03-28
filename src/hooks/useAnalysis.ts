@@ -4,10 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { AnalysisData, SavedInsight } from "@/types/analysis";
+import { useAuth } from "@/hooks/useAuth";
 
 export const useAnalysis = () => {
   const { toast } = useToast();
   const [analysisId, setAnalysisId] = useState<string | null>(null);
+  const { user } = useAuth(); // Add this line to get the current user
 
   const { data: analysisData, isLoading: analysisLoading } = useQuery({
     queryKey: ["analysis", analysisId],
@@ -28,11 +30,8 @@ export const useAnalysis = () => {
       // Check if we have valid data before attempting to use it
       if (!data) return false;
       
-      // Access the actual analysis data from the query result
-      const analysis = data as unknown as AnalysisData;
-      
       // Poll every 2 seconds if not completed
-      return analysis.status === "completed" ? false : 2000;
+      return data.status === "completed" ? false : 2000;
     },
   });
 
@@ -54,10 +53,22 @@ export const useAnalysis = () => {
   });
 
   const startAnalysis = async (analysisRecord: any) => {
+    if (!user) {
+      toast({
+        title: "Error",
+        description: "You must be logged in to run an analysis",
+        variant: "destructive",
+      });
+      return null;
+    }
+
     try {
       const { data, error } = await supabase
         .from("analyses")
-        .insert(analysisRecord)
+        .insert({
+          ...analysisRecord,
+          user_id: user.id  // Make sure user_id is set
+        })
         .select()
         .single();
 
@@ -86,7 +97,7 @@ export const useAnalysis = () => {
   };
 
   const saveInsight = async (insightText: string, priority: "high" | "medium" | "low") => {
-    if (!analysisId) return null;
+    if (!analysisId || !user) return null;
     
     try {
       const { data, error } = await supabase
@@ -95,6 +106,7 @@ export const useAnalysis = () => {
           analysis_id: analysisId,
           insight_text: insightText,
           priority,
+          user_id: user.id  // Add the user_id field here
         })
         .select()
         .single();

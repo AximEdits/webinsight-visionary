@@ -58,6 +58,15 @@ const ApiKeyManager = () => {
       return;
     }
     
+    if (!user) {
+      toast({
+        title: "Error",
+        description: "You must be logged in to save an API key",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     try {
       setIsLoading(true);
       
@@ -86,7 +95,8 @@ const ApiKeyManager = () => {
           .from("user_api_keys")
           .insert({
             service_name: "openai",
-            api_key: apiKey
+            api_key: apiKey,
+            user_id: user.id // Add the user_id field here
           })
           .select();
       }
