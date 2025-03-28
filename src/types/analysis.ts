@@ -45,3 +45,36 @@ export type UserApiKey = {
   created_at: string;
   updated_at: string;
 };
+
+export type AnalysisPreset = {
+  id: string;
+  user_id: string | null;
+  name: string;
+  description: string | null;
+  preset_type: 'blog' | 'landing' | 'product' | 'news' | 'technical' | 'custom';
+  is_public: boolean;
+  configuration: AnalysisConfiguration;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AnalysisConfiguration = {
+  focusAreas: string[];
+  analysisDepth: 'quick' | 'standard' | 'deep';
+  audienceType: string;
+  industryContext: string;
+  customParameters?: Record<string, any>;
+};
+
+export type CustomPrompt = {
+  id: string;
+  user_id: string | null;
+  name: string;
+  description: string | null;
+  prompt_type: string;
+  prompt_text: string;
+  model_type: string;
+  is_public: boolean;
+  created_at: string;
+  updated_at: string;
+};

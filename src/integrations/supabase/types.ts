@@ -45,6 +45,42 @@ export type Database = {
         }
         Relationships: []
       }
+      analysis_presets: {
+        Row: {
+          configuration: Json
+          created_at: string
+          description: string | null
+          id: string
+          is_public: boolean
+          name: string
+          preset_type: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          configuration: Json
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_public?: boolean
+          name: string
+          preset_type: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          configuration?: Json
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_public?: boolean
+          name?: string
+          preset_type?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       analysis_results: {
         Row: {
           analysis_id: string
@@ -91,6 +127,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      custom_prompts: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_public: boolean
+          model_type: string
+          name: string
+          prompt_text: string
+          prompt_type: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_public?: boolean
+          model_type: string
+          name: string
+          prompt_text: string
+          prompt_type: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_public?: boolean
+          model_type?: string
+          name?: string
+          prompt_text?: string
+          prompt_type?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
       }
       saved_insights: {
         Row: {

@@ -83,8 +83,12 @@ export const useAnalysis = () => {
         description: "Your content is being analyzed",
       });
 
+      // Pass the preset_id to the edge function if it exists
       await supabase.functions.invoke("analyze-content", {
-        body: { analysisId: data.id },
+        body: { 
+          analysisId: data.id,
+          presetId: analysisRecord.preset_id  // Pass the preset ID if present
+        },
       });
       
       return data.id;

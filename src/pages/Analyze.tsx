@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Globe, FileCode, Settings } from "lucide-react";
+import { Globe, FileCode, Settings, Sliders } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useAnalysis } from "@/hooks/useAnalysis";
@@ -10,11 +10,16 @@ import MultiModelAnalysisResults from "@/components/MultiModelAnalysisResults";
 import UrlAnalysisForm from "@/components/analyze/UrlAnalysisForm";
 import HtmlAnalysisForm from "@/components/analyze/HtmlAnalysisForm";
 import ApiKeyManager from "@/components/ApiKeyManager";
+import CustomizationManager from "@/components/analyze/CustomizationManager";
+import { AnalysisPreset } from "@/types/analysis";
 
 const Analyze = () => {
   const { isLoading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState("url");
   const [settingsTab, setSettingsTab] = useState("analyze");
+  const [customizationOpen, setCustomizationOpen] = useState(false);
+  const [selectedPreset, setSelectedPreset] = useState<AnalysisPreset | null>(null);
+  
   const { 
     analysisId, 
     analysisData, 
@@ -28,6 +33,7 @@ const Analyze = () => {
       url: values.url,
       analysis_type: values.analysisType,
       status: "pending",
+      preset_id: selectedPreset?.id,
     });
   };
 
@@ -36,7 +42,12 @@ const Analyze = () => {
       html_content: values.html,
       analysis_type: values.analysisType,
       status: "pending",
+      preset_id: selectedPreset?.id,
     });
+  };
+
+  const handlePresetSelected = (preset: AnalysisPreset) => {
+    setSelectedPreset(preset);
   };
 
   if (authLoading) {
@@ -70,36 +81,76 @@ const Analyze = () => {
               </div>
             </div>
           ) : (
-            <Card className="glass-card">
-              <CardHeader>
-                <CardTitle>Analyze Web Content</CardTitle>
-                <CardDescription>
-                  Enter a URL or paste HTML to analyze web content
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Tabs value={activeTab} onValueChange={setActiveTab}>
-                  <TabsList className="w-full mb-6">
-                    <TabsTrigger value="url" className="flex-1">
-                      <Globe className="mr-2 h-4 w-4" />
-                      URL
-                    </TabsTrigger>
-                    <TabsTrigger value="html" className="flex-1">
-                      <FileCode className="mr-2 h-4 w-4" />
-                      HTML
-                    </TabsTrigger>
-                  </TabsList>
+            <>
+              {customizationOpen && (
+                <div className="mb-6">
+                  <CustomizationManager 
+                    onPresetSelected={handlePresetSelected}
+                    selectedPreset={selectedPreset}
+                  />
+                </div>
+              )}
+              
+              <Card className="glass-card">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <div>
+                    <CardTitle>Analyze Web Content</CardTitle>
+                    <CardDescription>
+                      Enter a URL or paste HTML to analyze web content
+                    </CardDescription>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCustomizationOpen(!customizationOpen)}
+                    className="flex items-center gap-1"
+                  >
+                    <Sliders className="h-4 w-4" />
+                    <span>Customize</span>
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  {selectedPreset && (
+                    <div className="mb-4 p-3 bg-muted/50 rounded-md">
+                      <div className="text-sm flex items-center justify-between">
+                        <div>
+                          <span className="font-semibold">Using template:</span>{" "}
+                          {selectedPreset.name}
+                        </div>
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => setSelectedPreset(null)}
+                        >
+                          Clear
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                   
-                  <TabsContent value="url">
-                    <UrlAnalysisForm onSubmit={handleUrlSubmit} />
-                  </TabsContent>
-                  
-                  <TabsContent value="html">
-                    <HtmlAnalysisForm onSubmit={handleHtmlSubmit} />
-                  </TabsContent>
-                </Tabs>
-              </CardContent>
-            </Card>
+                  <Tabs value={activeTab} onValueChange={setActiveTab}>
+                    <TabsList className="w-full mb-6">
+                      <TabsTrigger value="url" className="flex-1">
+                        <Globe className="mr-2 h-4 w-4" />
+                        URL
+                      </TabsTrigger>
+                      <TabsTrigger value="html" className="flex-1">
+                        <FileCode className="mr-2 h-4 w-4" />
+                        HTML
+                      </TabsTrigger>
+                    </TabsList>
+                    
+                    <TabsContent value="url">
+                      <UrlAnalysisForm onSubmit={handleUrlSubmit} />
+                    </TabsContent>
+                    
+                    <TabsContent value="html">
+                      <HtmlAnalysisForm onSubmit={handleHtmlSubmit} />
+                    </TabsContent>
+                  </Tabs>
+                </CardContent>
+              </Card>
+            </>
           )}
         </TabsContent>
         
