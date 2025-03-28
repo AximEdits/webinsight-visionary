@@ -24,10 +24,11 @@ export const useAnalysis = () => {
       return analysis as AnalysisData;
     },
     enabled: !!analysisId,
-    refetchInterval: (data) => {
-      // Fix: Check if data exists and then access the status property
-      if (!data || data.status === "completed") return false;
-      return 2000; // Poll every 2 seconds if not completed
+    refetchInterval: (queryData) => {
+      // The parameter here is the query result, not the actual data
+      // We need to check if the data exists and then access its status property
+      if (!queryData) return false;
+      return queryData.status === "completed" ? false : 2000; // Poll every 2 seconds if not completed
     },
   });
 
