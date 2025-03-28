@@ -9,7 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 export const useAnalysis = () => {
   const { toast } = useToast();
   const [analysisId, setAnalysisId] = useState<string | null>(null);
-  const { user } = useAuth(); // Add this line to get the current user
+  const { user } = useAuth();
 
   const { data: analysisData, isLoading: analysisLoading } = useQuery({
     queryKey: ["analysis", analysisId],
@@ -30,8 +30,11 @@ export const useAnalysis = () => {
       // Check if we have valid data before attempting to use it
       if (!data) return false;
       
+      // Type assertion to ensure TypeScript recognizes data as AnalysisData
+      const analysisData = data as AnalysisData;
+      
       // Poll every 2 seconds if not completed
-      return data.status === "completed" ? false : 2000;
+      return analysisData.status === "completed" ? false : 2000;
     },
   });
 
