@@ -39,7 +39,7 @@ import { X, Check, ChevronsUpDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { usePresets } from "@/hooks/usePresets";
-import { AnalysisPreset } from "@/types/analysis";
+import { AnalysisPreset, AnalysisConfiguration } from "@/types/analysis";
 
 const presetTypes = [
   { value: "blog", label: "Blog Post" },
@@ -71,7 +71,7 @@ const analysisDepths = [
 const formSchema = z.object({
   name: z.string().min(1, { message: "Name is required" }),
   description: z.string().optional(),
-  preset_type: z.string(),
+  preset_type: z.enum(["blog", "landing", "product", "news", "technical", "custom"]),
   is_public: z.boolean().default(false),
   configuration: z.object({
     focusAreas: z.array(z.string()).min(1, { message: "Select at least one focus area" }),
@@ -124,9 +124,24 @@ export default function PresetEditor({
 
   const onSubmit = (values: FormValues) => {
     if (preset) {
-      updatePreset({ ...preset, ...values });
+      // Ensure we're passing a valid AnalysisPreset type when updating
+      updatePreset({
+        ...preset,
+        name: values.name,
+        description: values.description || null,
+        preset_type: values.preset_type,
+        is_public: values.is_public,
+        configuration: values.configuration as AnalysisConfiguration
+      });
     } else {
-      createPreset(values);
+      // Ensure we're passing a valid type when creating
+      createPreset({
+        name: values.name,
+        description: values.description || null,
+        preset_type: values.preset_type,
+        is_public: values.is_public,
+        configuration: values.configuration as AnalysisConfiguration
+      });
     }
     onSaveComplete();
   };

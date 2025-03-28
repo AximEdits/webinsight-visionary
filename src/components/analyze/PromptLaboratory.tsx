@@ -44,9 +44,9 @@ const modelTypes = [
 const formSchema = z.object({
   name: z.string().min(1, { message: "Name is required" }),
   description: z.string().optional(),
-  prompt_type: z.string(),
+  prompt_type: z.string().min(1, { message: "Prompt type is required" }),
   prompt_text: z.string().min(1, { message: "Prompt text is required" }),
-  model_type: z.string(),
+  model_type: z.string().min(1, { message: "Model type is required" }),
   is_public: z.boolean().default(false),
 });
 
@@ -111,9 +111,24 @@ export default function PromptLaboratory() {
 
   const onSubmit = (values: FormValues) => {
     if (activePrompt) {
-      updatePrompt({ ...activePrompt, ...values });
+      updatePrompt({
+        ...activePrompt,
+        name: values.name,
+        description: values.description || null,
+        prompt_type: values.prompt_type,
+        prompt_text: values.prompt_text,
+        model_type: values.model_type,
+        is_public: values.is_public
+      });
     } else {
-      createPrompt(values);
+      createPrompt({
+        name: values.name,
+        description: values.description || null,
+        prompt_type: values.prompt_type,
+        prompt_text: values.prompt_text,
+        model_type: values.model_type,
+        is_public: values.is_public
+      });
     }
     toast({
       title: activePrompt ? "Prompt updated" : "Prompt created",
@@ -131,7 +146,7 @@ export default function PromptLaboratory() {
           id: "temp-id",
           user_id: null,
           name: values.name,
-          description: values.description,
+          description: values.description || null,
           prompt_type: values.prompt_type,
           prompt_text: values.prompt_text,
           model_type: values.model_type,
