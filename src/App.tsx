@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index";
+import Features from "./pages/Features";
 import Analyze from "./pages/Analyze";
 import BatchAnalyze from "./pages/BatchAnalyze";
 import Auth from "./pages/Auth";
@@ -27,6 +28,7 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/features" element={<Features />} />
             <Route path="/analyze" element={<Analyze />} />
             <Route path="/batch" element={<BatchAnalyze />} />
             <Route path="/auth" element={<Auth />} />
