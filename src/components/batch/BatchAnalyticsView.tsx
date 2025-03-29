@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { 
   ChartContainer, 
   ChartTooltip, 
@@ -25,110 +23,40 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { AnalysisData } from "@/types/analysis";
+import { useBatchAnalytics } from "@/hooks/batch/useBatchAnalytics";
 
 interface BatchAnalyticsViewProps {
   analysisIds?: string[];
 }
 
-// Define explicit types for our batch groups
-type BatchGroup = {
-  date: string;
-  ids: string[];
-  label: string;
+type ChartDataItem = {
+  name: string;
+  value: number;
+  color?: string;
 };
 
-// Define type for query return
-type BatchQueryResult = BatchGroup[];
+type SeoScoreItem = {
+  range: string;
+  count: number;
+  color: string;
+};
 
 const BatchAnalyticsView = ({ analysisIds }: BatchAnalyticsViewProps) => {
   const { user } = useAuth();
   const [selectedBatchId, setSelectedBatchId] = useState<string | null>(null);
-  const [contentTypeData, setContentTypeData] = useState<any[]>([]);
-  const [seoScoreData, setSeoScoreData] = useState<any[]>([]);
-  const [sentimentData, setSentimentData] = useState<any[]>([]);
-  const [readabilityData, setReadabilityData] = useState<any[]>([]);
+  const [contentTypeData, setContentTypeData] = useState<ChartDataItem[]>([]);
+  const [seoScoreData, setSeoScoreData] = useState<SeoScoreItem[]>([]);
+  const [sentimentData, setSentimentData] = useState<ChartDataItem[]>([]);
+  const [readabilityData, setReadabilityData] = useState<ChartDataItem[]>([]);
   const [activeTab, setActiveTab] = useState("overview");
 
-  // Get completed batch analyses with explicit type annotation and a separate type for the query result
-  const batchGroupsQuery = useQuery<BatchQueryResult>({
-    queryKey: ["batch-groups", user?.id],
-    queryFn: async () => {
-      if (!user) return [] as BatchQueryResult;
-      
-      const { data, error } = await supabase
-        .from("analyses")
-        .select("id, created_at")
-        .eq("user_id", user.id)
-        .eq("is_batch", true)
-        .eq("status", "completed")
-        .order("created_at", { ascending: false });
-        
-      if (error) throw error;
-      
-      // Group by date
-      const groups = data.reduce((acc, item) => {
-        const date = new Date(item.created_at).toLocaleDateString();
-        if (!acc[date]) {
-          acc[date] = [];
-        }
-        acc[date].push(item.id);
-        return acc;
-      }, {} as Record<string, string[]>);
-      
-      return Object.entries(groups).map(([date, ids]) => ({
-        date,
-        ids,
-        label: `Batch from ${date} (${ids.length} analyses)`
-      })) as BatchQueryResult;
-    },
-    enabled: !!user
-  });
+  const {
+    batchGroups,
+    batchesLoading,
+    batchAnalyses,
+    analysesLoading
+  } = useBatchAnalytics(selectedBatchId, analysisIds);
 
-  const batchGroups = batchGroupsQuery.data || [];
-  const batchesLoading = batchGroupsQuery.isLoading;
-
-  // Get analyses for the selected batch with explicit type annotation
-  const batchAnalysesQuery = useQuery<AnalysisData[]>({
-    queryKey: ["batch-analyses-detail", selectedBatchId || (analysisIds?.length ? "custom" : null)],
-    queryFn: async () => {
-      const ids = selectedBatchId 
-        ? batchGroups.find(g => g.ids.includes(selectedBatchId))?.ids || []
-        : analysisIds || [];
-        
-      if (ids.length === 0) return [] as AnalysisData[];
-      
-      const { data, error } = await supabase
-        .from("analyses")
-        .select("id, url, status, analysis_type, created_at, analysis_results(*)")
-        .in("id", ids)
-        .eq("status", "completed");
-        
-      if (error) throw error;
-      
-      // Transform the data to match AnalysisData structure
-      return data.map(item => {
-        const analysisResults = (item.analysis_results || []).map((result: any) => ({
-          ...result,
-          result_data: result.result_data || {}
-        }));
-        
-        return {
-          id: item.id,
-          url: item.url,
-          status: item.status,
-          analysis_type: item.analysis_type,
-          created_at: item.created_at,
-          analysis_results: analysisResults
-        } as AnalysisData;
-      });
-    },
-    enabled: !!(selectedBatchId || analysisIds?.length)
-  });
-
-  const batchAnalyses = batchAnalysesQuery.data || [];
-  const analysesLoading = batchAnalysesQuery.isLoading;
-
-  // Process content type data
   useEffect(() => {
     if (!batchAnalyses || batchAnalyses.length === 0) return;
     
@@ -204,14 +132,12 @@ const BatchAnalyticsView = ({ analysisIds }: BatchAnalyticsViewProps) => {
     })));
   }, [batchAnalyses]);
 
-  // Set the first batch as selected by default
   useEffect(() => {
     if (batchGroups && batchGroups.length > 0 && !selectedBatchId && !analysisIds?.length) {
       setSelectedBatchId(batchGroups[0].ids[0]);
     }
   }, [batchGroups, selectedBatchId, analysisIds]);
   
-  // Helper functions for colors
   const getScoreColor = (range: string) => {
     const colors = {
       "0-20": "#ef4444",

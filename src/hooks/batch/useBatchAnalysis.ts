@@ -1,75 +1,107 @@
 
-import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/useAuth";
-import { AnalysisType } from "@/types/analysis";
-import { QueueItem } from "./types";
-import { useBatchData } from "./useBatchData";
+import { useState, useEffect } from "react";
 import { useQueueProcessor } from "./useQueueProcessor";
+import { useBatchData } from "./useBatchData";
+import { AnalysisType } from "@/types/analysis";
+import { QueueItem, BatchStatus } from "./types";
 
-export const useBatchAnalysis = () => {
-  const { toast } = useToast();
-  const { user } = useAuth();
-  const [queue, setQueue] = useState<QueueItem[]>([]);
+export function useBatchAnalysis() {
+  const [queueItems, setQueueItems] = useState<QueueItem[]>([]);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [analysisIds, setAnalysisIds] = useState<string[]>([]);
+  const [batchStatus, setBatchStatus] = useState<BatchStatus>({
+    total: 0,
+    completed: 0,
+    failed: 0,
+    inProgress: 0
+  });
+  const [progress, setProgress] = useState(0);
   
-  // Get batch data
   const { batchAnalyses, refetchBatchAnalyses } = useBatchData();
-  
-  // Queue processor
+
   const { 
-    isProcessing,
-    progress,
-    batchStatus,
-    analysisIds,
-    startProcessing,
+    addToQueue, 
+    processQueue, 
     cancelProcessing,
-    setIsProcessing
-  } = useQueueProcessor(refetchBatchAnalyses);
+    queueStatus 
+  } = useQueueProcessor();
 
-  // Start a new batch analysis
-  const startBatchAnalysis = async (items: QueueItem[], analysisType: AnalysisType = "quick") => {
-    if (!user) {
-      toast({
-        title: "Error",
-        description: "You must be logged in to run batch analyses",
-        variant: "destructive",
-      });
-      return;
+  // Update status from queue processor
+  useEffect(() => {
+    if (queueStatus) {
+      setBatchStatus(queueStatus);
+      
+      const total = queueStatus.total;
+      const done = queueStatus.completed + queueStatus.failed;
+      
+      if (total > 0) {
+        setProgress(Math.round((done / total) * 100));
+      }
+      
+      // When complete, refresh batch analyses list
+      if (done === total && total > 0) {
+        refetchBatchAnalyses();
+      }
     }
+  }, [queueStatus, refetchBatchAnalyses]);
 
-    if (items.length === 0) {
-      toast({
-        title: "Error",
-        description: "Please add at least one URL to analyze",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    // Sort queue by priority if specified
-    const sortedItems = [...items].sort((a, b) => {
-      return (b.priority || 0) - (a.priority || 0);
-    });
-
-    setQueue(sortedItems);
-    startProcessing(sortedItems, analysisType);
+  // Start processing batch
+  const startBatchAnalysis = (items: QueueItem[], analysisType: AnalysisType = "standard") => {
+    // Prepare queue items
+    const queueItemsWithType = items.map(item => ({
+      ...item,
+      analysisType: item.analysisType || analysisType
+    }));
+    
+    // Store queue
+    setQueueItems(queueItemsWithType);
+    
+    // Add to processor queue
+    addToQueue(queueItemsWithType);
+    
+    // Start processing
+    processQueue();
+    setIsProcessing(true);
   };
 
-  // Clear batch and start fresh
+  // Store analysis IDs for results
+  useEffect(() => {
+    if (queueStatus?.completed > 0 && queueItems.length > 0) {
+      const ids = queueItems
+        .filter(item => item.id)
+        .map(item => item.id as string);
+      setAnalysisIds(ids);
+    }
+  }, [queueStatus?.completed, queueItems]);
+
+  // Clear batch state
   const clearBatch = () => {
-    setQueue([]);
+    setQueueItems([]);
     setIsProcessing(false);
+    setAnalysisIds([]);
+    setBatchStatus({
+      total: 0,
+      completed: 0,
+      failed: 0,
+      inProgress: 0
+    });
+    setProgress(0);
+  };
+
+  // Cancel batch processing
+  const cancelBatch = () => {
+    cancelProcessing();
+    clearBatch();
   };
 
   return {
     startBatchAnalysis,
+    clearBatch,
+    cancelBatch,
+    isProcessing,
     batchStatus,
     progress,
-    queue,
-    isProcessing,
     analysisIds,
-    batchAnalyses,
-    cancelBatch: cancelProcessing,
-    clearBatch
+    queueItems
   };
-};
+}
