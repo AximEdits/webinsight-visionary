@@ -5,14 +5,14 @@ import { useAuth } from "@/hooks/useAuth";
 import { AnalysisData } from "@/types/analysis";
 import { useState, useEffect } from "react";
 
-// Define explicit types for batch groups with no complex nesting
+// Define explicit types for batch groups to avoid type inference problems
 export interface BatchGroup {
   date: string;
   ids: string[];
   label: string;
 }
 
-// Function to fetch batch groups - separate from the hook to break type inference chain
+// Separate function with explicit return type to break type inference chain
 async function fetchBatchGroups(userId: string | undefined): Promise<BatchGroup[]> {
   if (!userId) return [];
   
@@ -43,7 +43,7 @@ async function fetchBatchGroups(userId: string | undefined): Promise<BatchGroup[
   }));
 }
 
-// Function to fetch analyses - separate from the hook to break type inference chain
+// Separate function with explicit return type to break type inference chain
 async function fetchBatchAnalyses(ids: string[]): Promise<AnalysisData[]> {
   if (ids.length === 0) return [];
   
@@ -55,7 +55,7 @@ async function fetchBatchAnalyses(ids: string[]): Promise<AnalysisData[]> {
     
   if (error) throw error;
   
-  // Transform the data to match AnalysisData structure
+  // Transform the data with explicit typing
   return data.map(item => {
     const analysisResults = (item.analysis_results || []).map((result: any) => ({
       ...result,
@@ -77,14 +77,14 @@ export function useBatchAnalytics(selectedBatchId: string | null, customAnalysis
   const { user } = useAuth();
   const [activeIds, setActiveIds] = useState<string[]>([]);
   
-  // Query for batch groups with explicit typing
+  // Query for batch groups with explicit type annotation
   const batchGroupsQuery = useQuery<BatchGroup[], Error>({
     queryKey: ["batch-groups", user?.id],
     queryFn: () => fetchBatchGroups(user?.id),
     enabled: !!user
   });
 
-  // Extract and rename for clarity
+  // Extract data with explicit names for clarity
   const batchGroups = batchGroupsQuery.data || [];
   const batchesLoading = batchGroupsQuery.isLoading;
 
@@ -100,14 +100,14 @@ export function useBatchAnalytics(selectedBatchId: string | null, customAnalysis
     }
   }, [selectedBatchId, customAnalysisIds, batchGroups]);
 
-  // Query for analyses with explicit typing
+  // Query for analyses with explicit type annotation
   const batchAnalysesQuery = useQuery<AnalysisData[], Error>({
     queryKey: ["batch-analyses-detail", activeIds],
     queryFn: () => fetchBatchAnalyses(activeIds),
     enabled: activeIds.length > 0
   });
 
-  // Extract and rename for clarity
+  // Extract data with explicit names for clarity
   const batchAnalyses = batchAnalysesQuery.data || [];
   const analysesLoading = batchAnalysesQuery.isLoading;
 
