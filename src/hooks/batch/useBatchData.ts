@@ -12,9 +12,9 @@ export const useBatchData = () => {
   const [error, setError] = useState<Error | null>(null);
 
   // Get all batch analyses for the current user
-  const batchAnalysesQuery = useQuery({
+  const batchAnalysesQuery = useQuery<BatchAnalysis[], Error>({
     queryKey: ["batch-analyses", user?.id],
-    queryFn: async (): Promise<BatchAnalysis[]> => {
+    queryFn: async () => {
       try {
         if (!user) return [];
         
