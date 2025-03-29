@@ -13,20 +13,24 @@ async function fetchBatchAnalyses(userId?: string) {
   }
   
   try {
-    // Use explicit any type to break inference chain
-    const response: any = await supabase
+    // Explicitly specify the return type and avoid type inference
+    const { data, error } = await supabase
       .from("analyses")
-      .select("id, url, status, analysis_type, created_at")
-      .eq("user_id", userId)
-      .eq("is_batch", true)
-      .order("created_at", { ascending: false });
+      .select("id, url, status, analysis_type, created_at");
+    
+    // Handle the query separately to avoid deep type instantiation
+    const filteredData = data ? 
+      data
+        .filter(item => item.user_id === userId && item.is_batch === true)
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()) 
+      : [];
       
-    if (response.error) {
-      throw new Error(`Failed to fetch batch analyses: ${response.error.message}`);
+    if (error) {
+      throw new Error(`Failed to fetch batch analyses: ${error.message}`);
     }
     
     // Explicitly cast the result to break type inference
-    return (response.data || []) as BatchAnalysis[];
+    return filteredData as unknown as BatchAnalysis[];
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(message);
