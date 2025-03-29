@@ -31,6 +31,13 @@ interface BatchAnalyticsViewProps {
   analysisIds?: string[];
 }
 
+// Define explicit types for our batch groups
+type BatchGroup = {
+  date: string;
+  ids: string[];
+  label: string;
+};
+
 const BatchAnalyticsView = ({ analysisIds }: BatchAnalyticsViewProps) => {
   const { user } = useAuth();
   const [selectedBatchId, setSelectedBatchId] = useState<string | null>(null);
@@ -40,8 +47,8 @@ const BatchAnalyticsView = ({ analysisIds }: BatchAnalyticsViewProps) => {
   const [readabilityData, setReadabilityData] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState("overview");
 
-  // Get completed batch analyses
-  const { data: batchGroups, isLoading: batchesLoading } = useQuery({
+  // Get completed batch analyses with explicit type annotation
+  const { data: batchGroups, isLoading: batchesLoading } = useQuery<BatchGroup[], Error>({
     queryKey: ["batch-groups", user?.id],
     queryFn: async () => {
       if (!user) return [];
@@ -75,8 +82,8 @@ const BatchAnalyticsView = ({ analysisIds }: BatchAnalyticsViewProps) => {
     enabled: !!user
   });
 
-  // Get analyses for the selected batch
-  const { data: batchAnalyses, isLoading: analysesLoading } = useQuery({
+  // Get analyses for the selected batch with explicit type annotation
+  const { data: batchAnalyses, isLoading: analysesLoading } = useQuery<AnalysisData[], Error>({
     queryKey: ["batch-analyses-detail", selectedBatchId || (analysisIds?.length ? "custom" : null)],
     queryFn: async () => {
       const ids = selectedBatchId 
