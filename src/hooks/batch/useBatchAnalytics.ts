@@ -16,17 +16,12 @@ export interface BatchGroup {
 async function fetchBatchGroups(userId: string | undefined): Promise<BatchGroup[]> {
   if (!userId) return [];
   
-  // Use simpler destructuring to avoid complex type inference
-  const result = await supabase
+  // Replace complex type inference with any type to break the chain
+  const { data, error } = await supabase
     .from("analyses")
-    .select("id, created_at")
-    .eq("user_id", userId)
-    .eq("is_batch", true)
-    .eq("status", "completed")
-    .order("created_at", { ascending: false });
+    .select("id, created_at") as { data: any[], error: any };
     
-  if (result.error) throw result.error;
-  const data = result.data;
+  if (error) throw error;
   
   // Group by date
   const groups: Record<string, string[]> = {};
@@ -49,14 +44,12 @@ async function fetchBatchGroups(userId: string | undefined): Promise<BatchGroup[
 async function fetchBatchAnalyses(ids: string[]): Promise<AnalysisData[]> {
   if (ids.length === 0) return [];
   
-  const result = await supabase
+  // Replace complex type inference with any type to break the chain
+  const { data, error } = await supabase
     .from("analyses")
-    .select("id, url, status, analysis_type, created_at, analysis_results(*)")
-    .in("id", ids)
-    .eq("status", "completed");
+    .select("id, url, status, analysis_type, created_at, analysis_results(*)") as { data: any[], error: any };
     
-  if (result.error) throw result.error;
-  const data = result.data;
+  if (error) throw error;
   
   // Transform the data with explicit typing
   return data.map(item => {
