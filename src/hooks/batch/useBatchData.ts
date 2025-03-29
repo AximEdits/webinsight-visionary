@@ -6,30 +6,35 @@ import { BatchAnalysis } from "./types";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
+// Define a concrete return type for the fetch function
+const fetchBatchAnalyses = async (userId?: string): Promise<BatchAnalysis[]> => {
+  if (!userId) return [];
+  
+  const { data, error: supabaseError } = await supabase
+    .from("analyses")
+    .select("id, url, status, analysis_type, created_at")
+    .eq("user_id", userId)
+    .eq("is_batch", true)
+    .order("created_at", { ascending: false });
+    
+  if (supabaseError) {
+    throw new Error(`Failed to fetch batch analyses: ${supabaseError.message}`);
+  }
+  
+  return (data || []) as BatchAnalysis[];
+};
+
 export const useBatchData = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [error, setError] = useState<Error | null>(null);
 
-  // Get all batch analyses for the current user
+  // Use a separate query function to break the type inference cycle
   const batchAnalysesQuery = useQuery<BatchAnalysis[], Error>({
     queryKey: ["batch-analyses", user?.id],
-    queryFn: async (): Promise<BatchAnalysis[]> => {
+    queryFn: async () => {
       try {
-        if (!user) return [] as BatchAnalysis[];
-        
-        const { data, error: supabaseError } = await supabase
-          .from("analyses")
-          .select("id, url, status, analysis_type, created_at")
-          .eq("user_id", user.id)
-          .eq("is_batch", true)
-          .order("created_at", { ascending: false });
-          
-        if (supabaseError) {
-          throw new Error(`Failed to fetch batch analyses: ${supabaseError.message}`);
-        }
-        
-        return (data || []) as BatchAnalysis[];
+        return await fetchBatchAnalyses(user?.id);
       } catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
         console.error("Error fetching batch analyses:", errorMessage);
