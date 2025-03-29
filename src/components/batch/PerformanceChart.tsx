@@ -24,37 +24,60 @@ interface PerformanceChartProps {
   className?: string;
 }
 
+// Define the type for result data to include result_type
+interface ResultWithType {
+  result_type?: string;
+  result_data?: {
+    overall_score?: number;
+    [key: string]: any;
+  };
+}
+
 export default function PerformanceChart({ analyses, className }: PerformanceChartProps) {
   const chartData = useMemo(() => {
     // Transform analyses into chart data
     return analyses.map(analysis => {
-      // Extract results from analysis
+      // Extract results from analysis and ensure they're typed correctly
       const results = analysis.analysis_results || [];
       
-      // Calculate performance metrics
-      const performanceScore = results.reduce((score, result) => {
-        if (result.result_type === 'performance') {
-          return (result.result_data?.overall_score || 0);
-        }
-        return score;
-      }, 0);
+      // Set default scores
+      let performanceScore = 0;
+      let seoScore = 0;
+      let accessibilityScore = 0;
       
-      const seoScore = results.reduce((score, result) => {
-        if (result.result_type === 'seo') {
-          return (result.result_data?.overall_score || 0);
+      // Process each result and extract scores based on key or structure
+      results.forEach((result) => {
+        const resultData = result.result_data || {};
+        
+        // Check if the result has performance data
+        if (resultData.performance_score !== undefined) {
+          performanceScore = Number(resultData.performance_score);
+        } else if (resultData.overall_score !== undefined && 
+                  (result.content_structure?.type === 'performance' || 
+                   Object.keys(resultData).some(key => key.includes('performance')))) {
+          performanceScore = Number(resultData.overall_score);
         }
-        return score;
-      }, 0);
-      
-      const accessibilityScore = results.reduce((score, result) => {
-        if (result.result_type === 'accessibility') {
-          return (result.result_data?.overall_score || 0);
+        
+        // Check if the result has SEO data
+        if (resultData.seo_score !== undefined) {
+          seoScore = Number(resultData.seo_score);
+        } else if (resultData.overall_score !== undefined && 
+                  (result.seo_optimization || 
+                   Object.keys(resultData).some(key => key.includes('seo')))) {
+          seoScore = Number(resultData.overall_score);
         }
-        return score;
-      }, 0);
+        
+        // Check if the result has accessibility data
+        if (resultData.accessibility_score !== undefined) {
+          accessibilityScore = Number(resultData.accessibility_score);
+        } else if (resultData.overall_score !== undefined && 
+                  (Object.keys(resultData).some(key => key.includes('accessibility')))) {
+          accessibilityScore = Number(resultData.overall_score);
+        }
+      });
       
       // Extract page URL for display
-      const url = new URL(analysis.url);
+      const url = new URL(analysis.url || '');
       const displayUrl = url.pathname === '/' ? url.hostname : url.pathname;
       
       return {
@@ -126,7 +149,9 @@ export default function PerformanceChart({ analyses, className }: PerformanceCha
                           />
                           <span className="text-xs">{entry.name}:</span>
                         </div>
-                        <span className="text-xs font-medium ml-2">{entry.value.toFixed(1)}%</span>
+                        <span className="text-xs font-medium ml-2">
+                          {typeof entry.value === 'number' ? entry.value.toFixed(1) : entry.value}%
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -146,15 +171,13 @@ export default function PerformanceChart({ analyses, className }: PerformanceCha
             dataKey="seo" 
             fill="var(--color-seo)" 
             className="animate-fade-in"
-            animationDuration={1000}
-            animationDelay={300}
+            animationDuration={1000} 
           />
           <Bar 
             dataKey="accessibility" 
             fill="var(--color-accessibility)" 
             className="animate-fade-in"
             animationDuration={1000}
-            animationDelay={600}
           />
         </BarChart>
       </ChartContainer>
