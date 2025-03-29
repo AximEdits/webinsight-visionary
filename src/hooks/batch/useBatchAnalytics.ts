@@ -78,7 +78,7 @@ export function useBatchAnalytics(selectedBatchId: string | null, customAnalysis
   const [activeIds, setActiveIds] = useState<string[]>([]);
   
   // Query for batch groups with explicit typing
-  const batchGroupsQuery = useQuery({
+  const batchGroupsQuery = useQuery<BatchGroup[], Error>({
     queryKey: ["batch-groups", user?.id],
     queryFn: () => fetchBatchGroups(user?.id),
     enabled: !!user
@@ -101,7 +101,7 @@ export function useBatchAnalytics(selectedBatchId: string | null, customAnalysis
   }, [selectedBatchId, customAnalysisIds, batchGroups]);
 
   // Query for analyses with explicit typing
-  const batchAnalysesQuery = useQuery({
+  const batchAnalysesQuery = useQuery<AnalysisData[], Error>({
     queryKey: ["batch-analyses-detail", activeIds],
     queryFn: () => fetchBatchAnalyses(activeIds),
     enabled: activeIds.length > 0

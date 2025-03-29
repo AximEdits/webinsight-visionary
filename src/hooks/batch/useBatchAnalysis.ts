@@ -19,12 +19,18 @@ export function useBatchAnalysis() {
   
   const { batchAnalyses, refetchBatchAnalyses } = useBatchData();
 
+  // Initialize useQueueProcessor with batch completion callback
   const { 
-    addToQueue, 
-    processQueue, 
+    isProcessing: queueProcessing,
+    progress: queueProgress,
+    batchStatus: queueStatus,
+    analysisIds: queueAnalysisIds,
+    startProcessing,
     cancelProcessing,
-    queueStatus 
-  } = useQueueProcessor();
+    setIsProcessing: setQueueProcessing
+  } = useQueueProcessor(() => {
+    refetchBatchAnalyses();
+  });
 
   // Update status from queue processor
   useEffect(() => {
@@ -45,6 +51,18 @@ export function useBatchAnalysis() {
     }
   }, [queueStatus, refetchBatchAnalyses]);
 
+  // Update analysis IDs from queue processor
+  useEffect(() => {
+    if (queueAnalysisIds?.length > 0) {
+      setAnalysisIds(queueAnalysisIds);
+    }
+  }, [queueAnalysisIds]);
+
+  // Update processing state from queue processor
+  useEffect(() => {
+    setIsProcessing(queueProcessing);
+  }, [queueProcessing]);
+
   // Start processing batch
   const startBatchAnalysis = (items: QueueItem[], analysisType: AnalysisType = "standard") => {
     // Prepare queue items
@@ -56,23 +74,10 @@ export function useBatchAnalysis() {
     // Store queue
     setQueueItems(queueItemsWithType);
     
-    // Add to processor queue
-    addToQueue(queueItemsWithType);
-    
-    // Start processing
-    processQueue();
+    // Start processing using the queue processor
+    startProcessing(queueItemsWithType, analysisType);
     setIsProcessing(true);
   };
-
-  // Store analysis IDs for results
-  useEffect(() => {
-    if (queueStatus?.completed > 0 && queueItems.length > 0) {
-      const ids = queueItems
-        .filter(item => item.id)
-        .map(item => item.id as string);
-      setAnalysisIds(ids);
-    }
-  }, [queueStatus?.completed, queueItems]);
 
   // Clear batch state
   const clearBatch = () => {
