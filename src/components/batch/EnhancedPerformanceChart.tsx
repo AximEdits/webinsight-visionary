@@ -1,4 +1,3 @@
-
 import React from "react";
 import { 
   ChartContainer, 
@@ -37,23 +36,18 @@ export default function EnhancedPerformanceChart({ analyses, className }: Enhanc
   const [chartType, setChartType] = useState<"bar" | "line" | "radar">("bar");
   
   const chartData = useMemo(() => {
-    // Transform analyses into chart data
     return analyses.map(analysis => {
-      // Extract results from analysis
       const results = analysis.analysis_results || [];
       
-      // Set default scores
       let performanceScore = 0;
       let seoScore = 0;
       let accessibilityScore = 0;
       let contentScore = 0;
       let audienceScore = 0;
       
-      // Process each result and extract scores
       results.forEach((result) => {
         const resultData = result.result_data || {};
         
-        // Extract performance score
         if (resultData.performance_score !== undefined) {
           performanceScore = Number(resultData.performance_score);
         } else if (resultData.overall_score !== undefined && 
@@ -62,7 +56,6 @@ export default function EnhancedPerformanceChart({ analyses, className }: Enhanc
           performanceScore = Number(resultData.overall_score);
         }
         
-        // Extract SEO score
         if (resultData.seo_score !== undefined) {
           seoScore = Number(resultData.seo_score);
         } else if (resultData.overall_score !== undefined && 
@@ -71,7 +64,6 @@ export default function EnhancedPerformanceChart({ analyses, className }: Enhanc
           seoScore = Number(resultData.overall_score);
         }
         
-        // Extract accessibility score
         if (resultData.accessibility_score !== undefined) {
           accessibilityScore = Number(resultData.accessibility_score);
         } else if (resultData.overall_score !== undefined && 
@@ -79,14 +71,12 @@ export default function EnhancedPerformanceChart({ analyses, className }: Enhanc
           accessibilityScore = Number(resultData.overall_score);
         }
         
-        // Extract content score
         if (resultData.content_score !== undefined || resultData.content_quality_score !== undefined) {
           contentScore = Number(resultData.content_score || resultData.content_quality_score);
         } else if (result.sentiment_tone?.engagement_score) {
           contentScore = Number(result.sentiment_tone.engagement_score);
         }
         
-        // Extract audience score
         if (resultData.audience_score !== undefined) {
           audienceScore = Number(resultData.audience_score);
         } else if (result.audience_alignment?.alignment_score) {
@@ -94,11 +84,9 @@ export default function EnhancedPerformanceChart({ analyses, className }: Enhanc
         }
       });
       
-      // Extract page URL for display
       const url = new URL(analysis.url || 'https://example.com');
       const displayUrl = url.pathname === '/' ? url.hostname : url.pathname;
       
-      // Calculate overall score
       const overallScore = (performanceScore + seoScore + accessibilityScore + contentScore + audienceScore) / 
         (performanceScore && seoScore && accessibilityScore && contentScore && audienceScore ? 5 : 
          [performanceScore, seoScore, accessibilityScore, contentScore, audienceScore].filter(Boolean).length || 1);
@@ -116,7 +104,6 @@ export default function EnhancedPerformanceChart({ analyses, className }: Enhanc
     });
   }, [analyses]);
   
-  // Get average scores for all metrics
   const averageScores = useMemo(() => {
     if (chartData.length === 0) return {};
     
@@ -167,6 +154,254 @@ export default function EnhancedPerformanceChart({ analyses, className }: Enhanc
     return null;
   }
 
+  const renderChart = () => {
+    if (chartType === "bar") {
+      return (
+        <BarChart
+          data={chartData}
+          margin={{
+            top: 20,
+            right: 30,
+            left: 20,
+            bottom: 60
+          }}
+        >
+          <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+          <XAxis 
+            dataKey="name" 
+            angle={-45} 
+            textAnchor="end" 
+            height={80} 
+            className="text-xs"
+          />
+          <YAxis 
+            domain={[0, 100]} 
+            tickFormatter={(value) => `${value}`}
+          />
+          <Tooltip 
+            content={({ active, payload }) => {
+              if (active && payload && payload.length) {
+                const data = payload[0].payload;
+                return (
+                  <div className="bg-background border border-border p-3 rounded-lg shadow-lg">
+                    <p className="text-sm font-medium mb-2">{data.name}</p>
+                    {payload.map((entry, index) => (
+                      <div key={`item-${index}`} className="flex justify-between items-center mb-1">
+                        <div className="flex items-center">
+                          <div 
+                            className="w-3 h-3 rounded-full mr-2" 
+                            style={{ backgroundColor: entry.color }}
+                          />
+                          <span className="text-xs">{entry.name}:</span>
+                        </div>
+                        <span className="text-xs font-medium ml-2">
+                          {typeof entry.value === 'number' ? entry.value.toFixed(1) : entry.value}%
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              }
+              return null;
+            }}
+          />
+          <Legend />
+          <Bar 
+            dataKey="overall" 
+            fill="var(--color-overall)" 
+            className="animate-fade-in"
+            animationDuration={1000}
+          />
+          <Bar 
+            dataKey="performance" 
+            fill="var(--color-performance)" 
+            className="animate-fade-in"
+            animationDuration={1000}
+          />
+          <Bar 
+            dataKey="seo" 
+            fill="var(--color-seo)" 
+            className="animate-fade-in"
+            animationDuration={1000} 
+          />
+          <Bar 
+            dataKey="accessibility" 
+            fill="var(--color-accessibility)" 
+            className="animate-fade-in"
+            animationDuration={1000}
+          />
+          <Bar 
+            dataKey="content" 
+            fill="var(--color-content)" 
+            className="animate-fade-in"
+            animationDuration={1000}
+          />
+          <Bar 
+            dataKey="audience" 
+            fill="var(--color-audience)" 
+            className="animate-fade-in"
+            animationDuration={1000}
+          />
+        </BarChart>
+      );
+    } else if (chartType === "line") {
+      return (
+        <LineChart
+          data={chartData}
+          margin={{
+            top: 20,
+            right: 30,
+            left: 20,
+            bottom: 60
+          }}
+        >
+          <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+          <XAxis 
+            dataKey="name" 
+            angle={-45} 
+            textAnchor="end" 
+            height={80} 
+            className="text-xs"
+          />
+          <YAxis 
+            domain={[0, 100]} 
+            tickFormatter={(value) => `${value}`}
+          />
+          <Tooltip 
+            content={({ active, payload }) => {
+              if (active && payload && payload.length) {
+                const data = payload[0].payload;
+                return (
+                  <div className="bg-background border border-border p-3 rounded-lg shadow-lg">
+                    <p className="text-sm font-medium mb-2">{data.name}</p>
+                    {payload.map((entry, index) => (
+                      <div key={`item-${index}`} className="flex justify-between items-center mb-1">
+                        <div className="flex items-center">
+                          <div 
+                            className="w-3 h-3 rounded-full mr-2" 
+                            style={{ backgroundColor: entry.color }}
+                          />
+                          <span className="text-xs">{entry.name}:</span>
+                        </div>
+                        <span className="text-xs font-medium ml-2">
+                          {typeof entry.value === 'number' ? entry.value.toFixed(1) : entry.value}%
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              }
+              return null;
+            }}
+          />
+          <Legend />
+          <Line 
+            type="monotone" 
+            dataKey="overall" 
+            stroke="var(--color-overall)" 
+            activeDot={{ r: 8 }}
+            strokeWidth={2}
+          />
+          <Line 
+            type="monotone" 
+            dataKey="performance" 
+            stroke="var(--color-performance)" 
+            activeDot={{ r: 8 }}
+            strokeWidth={2}
+          />
+          <Line 
+            type="monotone" 
+            dataKey="seo" 
+            stroke="var(--color-seo)" 
+            activeDot={{ r: 8 }}
+            strokeWidth={2}
+          />
+          <Line 
+            type="monotone" 
+            dataKey="accessibility" 
+            stroke="var(--color-accessibility)" 
+            activeDot={{ r: 8 }}
+            strokeWidth={2}
+          />
+          <Line 
+            type="monotone" 
+            dataKey="content" 
+            stroke="var(--color-content)" 
+            activeDot={{ r: 8 }}
+            strokeWidth={2}
+          />
+          <Line 
+            type="monotone" 
+            dataKey="audience" 
+            stroke="var(--color-audience)" 
+            activeDot={{ r: 8 }}
+            strokeWidth={2}
+          />
+        </LineChart>
+      );
+    } else {
+      return (
+        <RadarChart 
+          outerRadius={160} 
+          width={800} 
+          height={500} 
+          data={[averageScores as any]}
+        >
+          <PolarGrid />
+          <PolarAngleAxis 
+            dataKey="name" 
+            tickFormatter={(value) => chartConfig[value as keyof typeof chartConfig]?.label || value}
+          />
+          <PolarRadiusAxis angle={90} domain={[0, 100]} />
+          <Radar 
+            name="Overall" 
+            dataKey="overall" 
+            stroke="var(--color-overall)" 
+            fill="var(--color-overall)" 
+            fillOpacity={0.6} 
+          />
+          <Radar 
+            name="Performance" 
+            dataKey="performance" 
+            stroke="var(--color-performance)" 
+            fill="var(--color-performance)" 
+            fillOpacity={0.6} 
+          />
+          <Radar 
+            name="SEO" 
+            dataKey="seo" 
+            stroke="var(--color-seo)" 
+            fill="var(--color-seo)" 
+            fillOpacity={0.6} 
+          />
+          <Radar 
+            name="Accessibility" 
+            dataKey="accessibility" 
+            stroke="var(--color-accessibility)" 
+            fill="var(--color-accessibility)" 
+            fillOpacity={0.6} 
+          />
+          <Radar 
+            name="Content" 
+            dataKey="content" 
+            stroke="var(--color-content)" 
+            fill="var(--color-content)" 
+            fillOpacity={0.6} 
+          />
+          <Radar 
+            name="Audience" 
+            dataKey="audience" 
+            stroke="var(--color-audience)" 
+            fill="var(--color-audience)" 
+            fillOpacity={0.6} 
+          />
+          <Legend />
+          <Tooltip />
+        </RadarChart>
+      );
+    }
+  };
+
   return (
     <Card className={cn("w-full animate-fade-in", className)}>
       <CardHeader>
@@ -188,249 +423,7 @@ export default function EnhancedPerformanceChart({ analyses, className }: Enhanc
       <CardContent>
         <div className="h-[500px]">
           <ChartContainer config={chartConfig} className="h-full">
-            {chartType === "bar" && (
-              <BarChart
-                data={chartData}
-                margin={{
-                  top: 20,
-                  right: 30,
-                  left: 20,
-                  bottom: 60
-                }}
-              >
-                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                <XAxis 
-                  dataKey="name" 
-                  angle={-45} 
-                  textAnchor="end" 
-                  height={80} 
-                  className="text-xs"
-                />
-                <YAxis 
-                  domain={[0, 100]} 
-                  tickFormatter={(value) => `${value}`}
-                />
-                <Tooltip 
-                  content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      const data = payload[0].payload;
-                      return (
-                        <div className="bg-background border border-border p-3 rounded-lg shadow-lg">
-                          <p className="text-sm font-medium mb-2">{data.name}</p>
-                          {payload.map((entry, index) => (
-                            <div key={`item-${index}`} className="flex justify-between items-center mb-1">
-                              <div className="flex items-center">
-                                <div 
-                                  className="w-3 h-3 rounded-full mr-2" 
-                                  style={{ backgroundColor: entry.color }}
-                                />
-                                <span className="text-xs">{entry.name}:</span>
-                              </div>
-                              <span className="text-xs font-medium ml-2">
-                                {typeof entry.value === 'number' ? entry.value.toFixed(1) : entry.value}%
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-                <Legend />
-                <Bar 
-                  dataKey="overall" 
-                  fill="var(--color-overall)" 
-                  className="animate-fade-in"
-                  animationDuration={1000}
-                />
-                <Bar 
-                  dataKey="performance" 
-                  fill="var(--color-performance)" 
-                  className="animate-fade-in"
-                  animationDuration={1000}
-                />
-                <Bar 
-                  dataKey="seo" 
-                  fill="var(--color-seo)" 
-                  className="animate-fade-in"
-                  animationDuration={1000} 
-                />
-                <Bar 
-                  dataKey="accessibility" 
-                  fill="var(--color-accessibility)" 
-                  className="animate-fade-in"
-                  animationDuration={1000}
-                />
-                <Bar 
-                  dataKey="content" 
-                  fill="var(--color-content)" 
-                  className="animate-fade-in"
-                  animationDuration={1000}
-                />
-                <Bar 
-                  dataKey="audience" 
-                  fill="var(--color-audience)" 
-                  className="animate-fade-in"
-                  animationDuration={1000}
-                />
-              </BarChart>
-            )}
-            
-            {chartType === "line" && (
-              <LineChart
-                data={chartData}
-                margin={{
-                  top: 20,
-                  right: 30,
-                  left: 20,
-                  bottom: 60
-                }}
-              >
-                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                <XAxis 
-                  dataKey="name" 
-                  angle={-45} 
-                  textAnchor="end" 
-                  height={80} 
-                  className="text-xs"
-                />
-                <YAxis 
-                  domain={[0, 100]} 
-                  tickFormatter={(value) => `${value}`}
-                />
-                <Tooltip 
-                  content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      const data = payload[0].payload;
-                      return (
-                        <div className="bg-background border border-border p-3 rounded-lg shadow-lg">
-                          <p className="text-sm font-medium mb-2">{data.name}</p>
-                          {payload.map((entry, index) => (
-                            <div key={`item-${index}`} className="flex justify-between items-center mb-1">
-                              <div className="flex items-center">
-                                <div 
-                                  className="w-3 h-3 rounded-full mr-2" 
-                                  style={{ backgroundColor: entry.color }}
-                                />
-                                <span className="text-xs">{entry.name}:</span>
-                              </div>
-                              <span className="text-xs font-medium ml-2">
-                                {typeof entry.value === 'number' ? entry.value.toFixed(1) : entry.value}%
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-                <Legend />
-                <Line 
-                  type="monotone" 
-                  dataKey="overall" 
-                  stroke="var(--color-overall)" 
-                  activeDot={{ r: 8 }}
-                  strokeWidth={2}
-                />
-                <Line 
-                  type="monotone" 
-                  dataKey="performance" 
-                  stroke="var(--color-performance)" 
-                  activeDot={{ r: 8 }}
-                  strokeWidth={2}
-                />
-                <Line 
-                  type="monotone" 
-                  dataKey="seo" 
-                  stroke="var(--color-seo)" 
-                  activeDot={{ r: 8 }}
-                  strokeWidth={2}
-                />
-                <Line 
-                  type="monotone" 
-                  dataKey="accessibility" 
-                  stroke="var(--color-accessibility)" 
-                  activeDot={{ r: 8 }}
-                  strokeWidth={2}
-                />
-                <Line 
-                  type="monotone" 
-                  dataKey="content" 
-                  stroke="var(--color-content)" 
-                  activeDot={{ r: 8 }}
-                  strokeWidth={2}
-                />
-                <Line 
-                  type="monotone" 
-                  dataKey="audience" 
-                  stroke="var(--color-audience)" 
-                  activeDot={{ r: 8 }}
-                  strokeWidth={2}
-                />
-              </LineChart>
-            )}
-            
-            {chartType === "radar" && (
-              <RadarChart 
-                outerRadius={160} 
-                width={800} 
-                height={500} 
-                data={[averageScores as any]}
-              >
-                <PolarGrid />
-                <PolarAngleAxis 
-                  dataKey="name" 
-                  tickFormatter={(value) => chartConfig[value as keyof typeof chartConfig]?.label || value}
-                />
-                <PolarRadiusAxis angle={90} domain={[0, 100]} />
-                <Radar 
-                  name="Overall" 
-                  dataKey="overall" 
-                  stroke="var(--color-overall)" 
-                  fill="var(--color-overall)" 
-                  fillOpacity={0.6} 
-                />
-                <Radar 
-                  name="Performance" 
-                  dataKey="performance" 
-                  stroke="var(--color-performance)" 
-                  fill="var(--color-performance)" 
-                  fillOpacity={0.6} 
-                />
-                <Radar 
-                  name="SEO" 
-                  dataKey="seo" 
-                  stroke="var(--color-seo)" 
-                  fill="var(--color-seo)" 
-                  fillOpacity={0.6} 
-                />
-                <Radar 
-                  name="Accessibility" 
-                  dataKey="accessibility" 
-                  stroke="var(--color-accessibility)" 
-                  fill="var(--color-accessibility)" 
-                  fillOpacity={0.6} 
-                />
-                <Radar 
-                  name="Content" 
-                  dataKey="content" 
-                  stroke="var(--color-content)" 
-                  fill="var(--color-content)" 
-                  fillOpacity={0.6} 
-                />
-                <Radar 
-                  name="Audience" 
-                  dataKey="audience" 
-                  stroke="var(--color-audience)" 
-                  fill="var(--color-audience)" 
-                  fillOpacity={0.6} 
-                />
-                <Legend />
-                <Tooltip />
-              </RadarChart>
-            )}
+            {renderChart()}
           </ChartContainer>
         </div>
       </CardContent>
