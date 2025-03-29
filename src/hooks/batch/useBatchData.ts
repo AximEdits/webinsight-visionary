@@ -6,24 +6,31 @@ import { BatchAnalysis } from "./types";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
-// Break the inference chain completely with a simply typed function
+// Use a completely separate function with no return type inference
 async function fetchBatchAnalyses(userId?: string) {
-  if (!userId) return [] as BatchAnalysis[];
-  
-  // Use any to break type inference chain
-  const result: any = await supabase
-    .from("analyses")
-    .select("id, url, status, analysis_type, created_at")
-    .eq("user_id", userId)
-    .eq("is_batch", true)
-    .order("created_at", { ascending: false });
-    
-  if (result.error) {
-    throw new Error(`Failed to fetch batch analyses: ${result.error.message}`);
+  if (!userId) {
+    return [] as BatchAnalysis[];
   }
   
-  // Explicitly cast the result
-  return (result.data || []) as BatchAnalysis[];
+  try {
+    // Use explicit any type to break inference chain
+    const response: any = await supabase
+      .from("analyses")
+      .select("id, url, status, analysis_type, created_at")
+      .eq("user_id", userId)
+      .eq("is_batch", true)
+      .order("created_at", { ascending: false });
+      
+    if (response.error) {
+      throw new Error(`Failed to fetch batch analyses: ${response.error.message}`);
+    }
+    
+    // Explicitly cast the result to break type inference
+    return (response.data || []) as BatchAnalysis[];
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(message);
+  }
 }
 
 export const useBatchData = () => {
@@ -31,13 +38,13 @@ export const useBatchData = () => {
   const { toast } = useToast();
   const [error, setError] = useState<Error | null>(null);
 
-  // Use a simple generic type
-  const batchAnalysesQuery = useQuery({
+  // Specify the exact return type to avoid inference issues
+  const batchAnalysesQuery = useQuery<BatchAnalysis[], Error>({
     queryKey: ["batch-analyses", user?.id],
     queryFn: async () => {
       try {
-        const results = await fetchBatchAnalyses(user?.id);
-        return results;
+        // Call the function that returns the explicitly typed result
+        return await fetchBatchAnalyses(user?.id);
       } catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
         console.error("Error fetching batch analyses:", errorMessage);
