@@ -14,7 +14,7 @@ export const useBatchData = () => {
   // Get all batch analyses for the current user
   const batchAnalysesQuery = useQuery({
     queryKey: ["batch-analyses", user?.id],
-    queryFn: async () => {
+    queryFn: async (): Promise<BatchAnalysis[]> => {
       try {
         if (!user) return [];
         
