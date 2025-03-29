@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,6 +37,9 @@ type BatchGroup = {
   label: string;
 };
 
+// Define type for query return
+type BatchQueryResult = BatchGroup[];
+
 const BatchAnalyticsView = ({ analysisIds }: BatchAnalyticsViewProps) => {
   const { user } = useAuth();
   const [selectedBatchId, setSelectedBatchId] = useState<string | null>(null);
@@ -47,11 +49,11 @@ const BatchAnalyticsView = ({ analysisIds }: BatchAnalyticsViewProps) => {
   const [readabilityData, setReadabilityData] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState("overview");
 
-  // Get completed batch analyses with explicit type annotation
-  const { data: batchGroups, isLoading: batchesLoading } = useQuery<BatchGroup[], Error>({
+  // Get completed batch analyses with explicit type annotation and a separate type for the query result
+  const batchGroupsQuery = useQuery<BatchQueryResult>({
     queryKey: ["batch-groups", user?.id],
     queryFn: async () => {
-      if (!user) return [];
+      if (!user) return [] as BatchQueryResult;
       
       const { data, error } = await supabase
         .from("analyses")
@@ -77,20 +79,23 @@ const BatchAnalyticsView = ({ analysisIds }: BatchAnalyticsViewProps) => {
         date,
         ids,
         label: `Batch from ${date} (${ids.length} analyses)`
-      }));
+      })) as BatchQueryResult;
     },
     enabled: !!user
   });
 
+  const batchGroups = batchGroupsQuery.data || [];
+  const batchesLoading = batchGroupsQuery.isLoading;
+
   // Get analyses for the selected batch with explicit type annotation
-  const { data: batchAnalyses, isLoading: analysesLoading } = useQuery<AnalysisData[], Error>({
+  const batchAnalysesQuery = useQuery<AnalysisData[]>({
     queryKey: ["batch-analyses-detail", selectedBatchId || (analysisIds?.length ? "custom" : null)],
     queryFn: async () => {
       const ids = selectedBatchId 
-        ? batchGroups?.find(g => g.ids.includes(selectedBatchId))?.ids || []
+        ? batchGroups.find(g => g.ids.includes(selectedBatchId))?.ids || []
         : analysisIds || [];
         
-      if (ids.length === 0) return [];
+      if (ids.length === 0) return [] as AnalysisData[];
       
       const { data, error } = await supabase
         .from("analyses")
@@ -120,41 +125,38 @@ const BatchAnalyticsView = ({ analysisIds }: BatchAnalyticsViewProps) => {
     enabled: !!(selectedBatchId || analysisIds?.length)
   });
 
-  // Generate analytics data when analyses load
+  const batchAnalyses = batchAnalysesQuery.data || [];
+  const analysesLoading = batchAnalysesQuery.isLoading;
+
+  // Process content type data
   useEffect(() => {
     if (!batchAnalyses || batchAnalyses.length === 0) return;
     
-    // Process content type data
     const contentTypes: Record<string, number> = {};
     const seoScores: number[] = [];
     const sentiments: Record<string, number> = {};
     const readingLevels: Record<string, number> = {};
     
     batchAnalyses.forEach(analysis => {
-      // Safely access analysis results
       const results = analysis.analysis_results || [];
       
       for (const result of results) {
-        // Content type
         const tone = result.result_data?.content_tone;
         if (tone) {
           contentTypes[tone] = (contentTypes[tone] || 0) + 1;
         }
         
-        // SEO score
         if (result.seo_optimization?.seo_score) {
           seoScores.push(result.seo_optimization.seo_score);
         } else if (result.result_data?.seo_quick_check?.seo_score) {
           seoScores.push(result.result_data.seo_quick_check.seo_score);
         }
         
-        // Sentiment
         if (result.sentiment_tone?.overall_sentiment) {
           const sentiment = result.sentiment_tone.overall_sentiment;
           sentiments[sentiment] = (sentiments[sentiment] || 0) + 1;
         }
         
-        // Readability
         if (result.semantic_analysis?.readability_level) {
           const level = result.semantic_analysis.readability_level;
           readingLevels[level] = (readingLevels[level] || 0) + 1;
@@ -165,10 +167,8 @@ const BatchAnalyticsView = ({ analysisIds }: BatchAnalyticsViewProps) => {
       }
     });
     
-    // Transform data for charts
     setContentTypeData(Object.entries(contentTypes).map(([name, value]) => ({ name, value })));
     
-    // SEO score distribution
     const seoDistribution: Record<string, number> = {
       "0-20": 0,
       "21-40": 0,
@@ -191,20 +191,17 @@ const BatchAnalyticsView = ({ analysisIds }: BatchAnalyticsViewProps) => {
       color: getScoreColor(range)
     })));
     
-    // Sentiment data
     setSentimentData(Object.entries(sentiments).map(([name, value]) => ({ 
       name, 
       value,
       color: getSentimentColor(name)
     })));
     
-    // Readability data
     setReadabilityData(Object.entries(readingLevels).map(([name, value]) => ({ 
       name, 
       value,
       color: getReadabilityColor(name)
     })));
-    
   }, [batchAnalyses]);
 
   // Set the first batch as selected by default
