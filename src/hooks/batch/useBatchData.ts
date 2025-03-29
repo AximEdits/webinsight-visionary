@@ -13,17 +13,16 @@ async function fetchBatchAnalyses(userId?: string) {
   }
   
   try {
-    // Query only the fields we know exist in the analyses table
+    // Query all the fields we need, including user_id
     const { data, error } = await supabase
       .from("analyses")
-      .select("id, url, status, analysis_type, created_at");
+      .select("id, url, status, analysis_type, created_at, user_id");
     
     if (error) {
       throw new Error(`Failed to fetch batch analyses: ${error.message}`);
     }
     
-    // Since 'is_batch' column doesn't exist, we need to assume all returned analyses
-    // from this query are batch analyses, or implement another way to identify them
+    // Filter by user_id and sort by created_at
     const filteredData = data ? 
       data
         .filter(item => item.user_id === userId)
