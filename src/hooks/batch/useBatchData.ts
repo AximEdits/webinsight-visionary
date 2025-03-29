@@ -13,10 +13,14 @@ async function fetchBatchAnalyses(userId?: string) {
   }
   
   try {
-    // Explicitly specify the return type and avoid type inference
+    // Explicitly specify the return type and use a more specific select query
     const { data, error } = await supabase
       .from("analyses")
-      .select("id, url, status, analysis_type, created_at");
+      .select("id, url, status, analysis_type, created_at, user_id, is_batch");
+    
+    if (error) {
+      throw new Error(`Failed to fetch batch analyses: ${error.message}`);
+    }
     
     // Handle the query separately to avoid deep type instantiation
     const filteredData = data ? 
@@ -25,10 +29,6 @@ async function fetchBatchAnalyses(userId?: string) {
         .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()) 
       : [];
       
-    if (error) {
-      throw new Error(`Failed to fetch batch analyses: ${error.message}`);
-    }
-    
     // Explicitly cast the result to break type inference
     return filteredData as unknown as BatchAnalysis[];
   } catch (error) {
