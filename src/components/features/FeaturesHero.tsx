@@ -3,6 +3,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 
 const FeaturesHero = () => {
   return (
@@ -43,10 +44,12 @@ const FeaturesHero = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
           >
-            <Button className="bg-webanalyzer-purple-dark hover:bg-webanalyzer-purple-light text-white text-lg px-8 py-6 rounded-lg shadow-lg hover:shadow-neon group">
-              Start Analyzing Free
-              <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
-            </Button>
+            <Link to="/analyze">
+              <Button className="bg-webanalyzer-purple-dark hover:bg-webanalyzer-purple-light text-white text-lg px-8 py-6 rounded-lg shadow-lg hover:shadow-neon group">
+                Start Analyzing Free
+                <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
+              </Button>
+            </Link>
             <Button variant="outline" className="text-white border-white/20 hover:bg-white/10 text-lg px-8 py-6">
               Schedule a Demo
             </Button>

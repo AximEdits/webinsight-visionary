@@ -3,6 +3,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import HeroIllustration from "./HeroIllustration";
 import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Hero = () => {
   return (
@@ -10,7 +11,7 @@ const Hero = () => {
       id="home"
       className="relative min-h-screen flex items-center justify-center pt-24 pb-12 overflow-hidden"
     >
-      {/* Animated gradient background */}
+      {/* Background elements */}
       <div className="absolute inset-0 bg-gradient-hero bg-[length:200%_200%] animate-gradient-shift -z-10"></div>
       
       {/* Decorative elements */}
@@ -32,10 +33,12 @@ const Hero = () => {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <Button className="bg-webanalyzer-purple-dark hover:bg-webanalyzer-purple-light text-white text-lg px-8 py-6 rounded-lg shadow-lg hover:shadow-neon group">
-                Start Analyzing
-                <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
-              </Button>
+              <Link to="/analyze">
+                <Button className="bg-webanalyzer-purple-dark hover:bg-webanalyzer-purple-light text-white text-lg px-8 py-6 rounded-lg shadow-lg hover:shadow-neon group">
+                  Start Analyzing
+                  <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </Link>
               <Button variant="outline" className="text-white border-white/20 hover:bg-white/10 text-lg px-8 py-6">
                 View Demo
               </Button>
