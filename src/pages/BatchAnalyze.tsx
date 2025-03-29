@@ -1,17 +1,22 @@
 
-import React, { useState } from "react";
+import React, { useState, lazy, Suspense } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/useAuth";
 import { FileSpreadsheet, Upload, Rss, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import BatchUrlInput from "@/components/batch/BatchUrlInput";
-import CsvUploader from "@/components/batch/CsvUploader";
-import SitemapAnalyzer from "@/components/batch/SitemapAnalyzer";
-import BatchAnalyticsView from "@/components/batch/BatchAnalyticsView";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+
+// Eager load critical components
 import BatchProgress from "@/components/batch/BatchProgress";
 import { useBatchAnalysis } from "@/hooks/useBatchAnalysis";
-import { Separator } from "@/components/ui/separator";
+
+// Lazy load non-critical components for better performance
+const BatchUrlInput = lazy(() => import("@/components/batch/BatchUrlInput"));
+const CsvUploader = lazy(() => import("@/components/batch/CsvUploader"));
+const SitemapAnalyzer = lazy(() => import("@/components/batch/SitemapAnalyzer"));
+const EnhancedBatchAnalytics = lazy(() => import("@/components/batch/EnhancedBatchAnalytics"));
 
 const BatchAnalyze = () => {
   const { isLoading: authLoading } = useAuth();
@@ -37,7 +42,7 @@ const BatchAnalyze = () => {
   }
 
   return (
-    <div className="container max-w-6xl py-12">
+    <div className="container max-w-6xl py-12 animate-fade-in">
       <h1 className="text-4xl font-bold text-center mb-8">Batch Content Analysis</h1>
       
       {isProcessing ? (
@@ -52,16 +57,18 @@ const BatchAnalyze = () => {
           
           {progress >= 100 && (
             <>
-              <BatchAnalyticsView analysisIds={analysisIds} />
+              <Suspense fallback={<Skeleton className="h-[400px] w-full rounded-md" />}>
+                <EnhancedBatchAnalytics analysisIds={analysisIds} />
+              </Suspense>
               
               <div className="flex justify-center mt-8">
-                <Button onClick={clearBatch}>Start New Batch</Button>
+                <Button onClick={clearBatch} className="animate-fade-in">Start New Batch</Button>
               </div>
             </>
           )}
         </div>
       ) : (
-        <Card className="glass-card">
+        <Card className="glass-card animate-fade-in transition-all duration-300 hover:shadow-neon">
           <CardHeader>
             <CardTitle>Batch Analysis</CardTitle>
             <CardDescription>
@@ -86,15 +93,21 @@ const BatchAnalyze = () => {
               </TabsList>
               
               <TabsContent value="urls">
-                <BatchUrlInput />
+                <Suspense fallback={<Skeleton className="h-[300px] w-full rounded-md" />}>
+                  <BatchUrlInput />
+                </Suspense>
               </TabsContent>
               
               <TabsContent value="csv">
-                <CsvUploader />
+                <Suspense fallback={<Skeleton className="h-[300px] w-full rounded-md" />}>
+                  <CsvUploader />
+                </Suspense>
               </TabsContent>
               
               <TabsContent value="sitemap">
-                <SitemapAnalyzer />
+                <Suspense fallback={<Skeleton className="h-[300px] w-full rounded-md" />}>
+                  <SitemapAnalyzer />
+                </Suspense>
               </TabsContent>
             </Tabs>
           </CardContent>
@@ -103,7 +116,7 @@ const BatchAnalyze = () => {
       
       <Separator className="my-12" />
       
-      <Card className="glass-card">
+      <Card className="glass-card animate-fade-in transition-all duration-300 hover:shadow-neon">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <BarChart3 className="h-5 w-5" />
@@ -114,10 +127,9 @@ const BatchAnalyze = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-center text-muted-foreground mb-4">
-            Complete a batch analysis to view advanced analytics or select existing batch results
-          </p>
-          <BatchAnalyticsView />
+          <Suspense fallback={<Skeleton className="h-[400px] w-full rounded-md" />}>
+            <EnhancedBatchAnalytics />
+          </Suspense>
         </CardContent>
       </Card>
     </div>
