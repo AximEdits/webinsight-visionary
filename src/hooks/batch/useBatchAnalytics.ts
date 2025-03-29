@@ -16,7 +16,8 @@ export interface BatchGroup {
 async function fetchBatchGroups(userId: string | undefined): Promise<BatchGroup[]> {
   if (!userId) return [];
   
-  const { data, error } = await supabase
+  // Use simpler destructuring to avoid complex type inference
+  const result = await supabase
     .from("analyses")
     .select("id, created_at")
     .eq("user_id", userId)
@@ -24,7 +25,8 @@ async function fetchBatchGroups(userId: string | undefined): Promise<BatchGroup[
     .eq("status", "completed")
     .order("created_at", { ascending: false });
     
-  if (error) throw error;
+  if (result.error) throw result.error;
+  const data = result.data;
   
   // Group by date
   const groups: Record<string, string[]> = {};
@@ -47,13 +49,14 @@ async function fetchBatchGroups(userId: string | undefined): Promise<BatchGroup[
 async function fetchBatchAnalyses(ids: string[]): Promise<AnalysisData[]> {
   if (ids.length === 0) return [];
   
-  const { data, error } = await supabase
+  const result = await supabase
     .from("analyses")
     .select("id, url, status, analysis_type, created_at, analysis_results(*)")
     .in("id", ids)
     .eq("status", "completed");
     
-  if (error) throw error;
+  if (result.error) throw result.error;
+  const data = result.data;
   
   // Transform the data with explicit typing
   return data.map(item => {
@@ -77,9 +80,9 @@ export function useBatchAnalytics(selectedBatchId: string | null, customAnalysis
   const { user } = useAuth();
   const [activeIds, setActiveIds] = useState<string[]>([]);
   
-  // Query for batch groups with explicit type annotation
-  const batchGroupsQuery = useQuery<BatchGroup[], Error>({
-    queryKey: ["batch-groups", user?.id],
+  // Query for batch groups with explicit type annotation and simpler options
+  const batchGroupsQuery = useQuery({
+    queryKey: ["batch-groups", user?.id] as const,
     queryFn: () => fetchBatchGroups(user?.id),
     enabled: !!user
   });
@@ -100,9 +103,9 @@ export function useBatchAnalytics(selectedBatchId: string | null, customAnalysis
     }
   }, [selectedBatchId, customAnalysisIds, batchGroups]);
 
-  // Query for analyses with explicit type annotation
-  const batchAnalysesQuery = useQuery<AnalysisData[], Error>({
-    queryKey: ["batch-analyses-detail", activeIds],
+  // Query for analyses with explicit type annotation and simpler options
+  const batchAnalysesQuery = useQuery({
+    queryKey: ["batch-analyses-detail", activeIds] as const,
     queryFn: () => fetchBatchAnalyses(activeIds),
     enabled: activeIds.length > 0
   });
