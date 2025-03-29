@@ -60,16 +60,90 @@ const FeaturesHero = () => {
             transition={{ duration: 0.8, delay: 0.6 }}
           >
             {/* Animated visualization showing analysis in action */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="text-2xl text-webanalyzer-purple-light font-bold">Analysis Visualization</div>
+            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-webanalyzer-blue-medium/90 to-webanalyzer-blue-dark/90">
+              {/* Website mockup to be scanned */}
+              <div className="w-full h-full absolute flex flex-col">
+                {/* Website header */}
+                <div className="h-10 w-full border-b border-white/10 flex items-center px-4">
+                  <div className="flex space-x-2">
+                    <div className="w-3 h-3 rounded-full bg-red-500/70"></div>
+                    <div className="w-3 h-3 rounded-full bg-yellow-500/70"></div>
+                    <div className="w-3 h-3 rounded-full bg-green-500/70"></div>
+                  </div>
+                  <div className="h-4 w-40 bg-white/20 rounded-full mx-4"></div>
+                  <div className="flex-1"></div>
+                  <div className="flex space-x-3">
+                    <div className="h-4 w-16 bg-white/20 rounded-full"></div>
+                    <div className="h-4 w-16 bg-white/20 rounded-full"></div>
+                    <div className="h-4 w-16 bg-white/20 rounded-full"></div>
+                  </div>
+                </div>
+                
+                {/* Website content */}
+                <div className="flex-1 p-5 grid grid-cols-12 gap-4">
+                  {/* Hero section */}
+                  <div className="col-span-12 h-14 mb-4">
+                    <div className="h-8 bg-white/20 rounded w-3/4 mx-auto mb-2"></div>
+                    <div className="h-4 bg-white/10 rounded w-1/2 mx-auto"></div>
+                  </div>
+                  
+                  {/* Content blocks */}
+                  <div className="col-span-8 space-y-3">
+                    <div className="h-4 bg-white/15 rounded w-full"></div>
+                    <div className="h-4 bg-white/15 rounded w-5/6"></div>
+                    <div className="h-4 bg-white/15 rounded w-full"></div>
+                    <div className="h-20 bg-white/10 rounded w-full"></div>
+                    <div className="h-4 bg-white/15 rounded w-4/6"></div>
+                    <div className="h-4 bg-white/15 rounded w-5/6"></div>
+                  </div>
+                  
+                  {/* Sidebar */}
+                  <div className="col-span-4 space-y-3">
+                    <div className="h-24 bg-white/10 rounded w-full"></div>
+                    <div className="h-4 bg-white/15 rounded w-full"></div>
+                    <div className="h-4 bg-white/15 rounded w-5/6"></div>
+                    <div className="h-12 bg-white/10 rounded w-full"></div>
+                  </div>
+                </div>
+              </div>
             </div>
             
-            {/* Scanner effect */}
+            {/* Advanced scanner effect with multiple layers */}
             <div className="absolute inset-0 overflow-hidden">
-              <div className="h-full w-20 bg-webanalyzer-purple-light/30 blur-md animate-scan transform -skew-x-6"></div>
+              {/* Primary vertical scan line */}
+              <div className="h-full w-4 bg-webanalyzer-purple-light/40 blur-md animate-scan transform -skew-x-6"></div>
+              
+              {/* Secondary scan lines with different speeds */}
+              <div className="h-full w-1 bg-webanalyzer-purple-light/60 blur-sm animate-scan transform -skew-x-3" style={{ animationDuration: '1.7s', animationDelay: '0.3s' }}></div>
+              <div className="h-full w-2 bg-webanalyzer-purple-light/30 blur-md animate-scan transform -skew-x-12" style={{ animationDuration: '2.5s', animationDelay: '0.7s' }}></div>
+              
+              {/* Horizontal scan line */}
+              <div className="absolute w-full h-2 left-0 bg-webanalyzer-purple-light/30 blur-md" style={{ 
+                animation: 'scan-vertical 3s ease-in-out infinite',
+                top: '0%',
+              }}></div>
+              
+              {/* Data particles */}
+              <div className="absolute w-full h-full">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div 
+                    key={i}
+                    className="absolute w-1.5 h-1.5 rounded-full bg-webanalyzer-purple-light/80"
+                    style={{ 
+                      left: `${Math.random() * 100}%`, 
+                      top: `${Math.random() * 100}%`,
+                      animation: `pulse-float 3s ease-in-out infinite ${Math.random() * 2}s`,
+                      opacity: 0.7 + Math.random() * 0.3
+                    }}
+                  ></div>
+                ))}
+              </div>
+              
+              {/* Grid overlay */}
+              <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0wIDBoMjB2MjBIMHoiLz48cGF0aCBkPSJNMTkuNSAxOS41di0xOUguNXYxOSIgc3Ryb2tlPSJyZ2JhKDE2OCw4NSwyNDcsMC4xKSIvPjwvZz48L3N2Zz4=')] opacity-40"></div>
             </div>
             
-            {/* Data points */}
+            {/* Analysis indicators */}
             <div className="absolute top-1/4 left-1/4">
               <div className="w-3 h-3 bg-webanalyzer-purple-light rounded-full animate-pulse-subtle"></div>
               <div className="w-32 h-px bg-webanalyzer-purple-light/50 ml-3 -mt-1.5"></div>
@@ -86,6 +160,12 @@ const FeaturesHero = () => {
               <div className="w-3 h-3 bg-webanalyzer-purple-light rounded-full animate-pulse-subtle"></div>
               <div className="w-32 h-px bg-webanalyzer-purple-light/50 ml-3 -mt-1.5"></div>
               <div className="text-xs text-webanalyzer-purple-light ml-4">Performance: 97/100</div>
+            </div>
+            
+            {/* Scanning status indicator */}
+            <div className="absolute bottom-4 right-4 flex items-center">
+              <div className="w-2 h-2 bg-webanalyzer-purple-light rounded-full animate-pulse"></div>
+              <div className="text-xs text-webanalyzer-purple-light ml-2">Scanning in progress...</div>
             </div>
           </motion.div>
         </div>
