@@ -12,11 +12,11 @@ export const useBatchData = () => {
   const [error, setError] = useState<Error | null>(null);
 
   // Get all batch analyses for the current user
-  const batchAnalysesQuery = useQuery<BatchAnalysis[], Error>({
+  const batchAnalysesQuery = useQuery({
     queryKey: ["batch-analyses", user?.id],
     queryFn: async () => {
       try {
-        if (!user) return [];
+        if (!user) return [] as BatchAnalysis[];
         
         const { data, error: supabaseError } = await supabase
           .from("analyses")
