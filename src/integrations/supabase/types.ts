@@ -174,6 +174,41 @@ export type Database = {
           },
         ]
       }
+      content_recommendations: {
+        Row: {
+          analysis_id: string
+          content_scores: Json
+          created_at: string
+          id: string
+          recommendations: Json
+          user_id: string
+        }
+        Insert: {
+          analysis_id: string
+          content_scores: Json
+          created_at?: string
+          id?: string
+          recommendations: Json
+          user_id: string
+        }
+        Update: {
+          analysis_id?: string
+          content_scores?: Json
+          created_at?: string
+          id?: string
+          recommendations?: Json
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_recommendations_analysis_id_fkey"
+            columns: ["analysis_id"]
+            isOneToOne: false
+            referencedRelation: "analyses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       custom_prompts: {
         Row: {
           created_at: string
@@ -210,6 +245,30 @@ export type Database = {
           prompt_type?: string
           updated_at?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      recommendation_implementations: {
+        Row: {
+          id: string
+          implementation_date: string
+          implemented: boolean
+          recommendation_id: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          implementation_date?: string
+          implemented?: boolean
+          recommendation_id: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          implementation_date?: string
+          implemented?: boolean
+          recommendation_id?: string
+          user_id?: string
         }
         Relationships: []
       }

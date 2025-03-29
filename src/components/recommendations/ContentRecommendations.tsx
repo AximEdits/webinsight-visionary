@@ -79,6 +79,13 @@ export default function ContentRecommendations({
     }
   };
 
+  // Function to reset the recommendations view and return to content input
+  const resetRecommendationsView = () => {
+    // Instead of directly setting recommendations to null (which we can't do),
+    // we'll just reload the page with the content form
+    window.location.reload();
+  };
+
   return (
     <div className="space-y-6">
       {!recommendations ? (
@@ -168,7 +175,7 @@ export default function ContentRecommendations({
               <Button 
                 variant="outline" 
                 size="sm" 
-                onClick={() => setRecommendations(null)}
+                onClick={resetRecommendationsView}
               >
                 <ArrowDownToLine className="h-4 w-4 mr-2" />
                 New Analysis

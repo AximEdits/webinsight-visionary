@@ -54,23 +54,28 @@ export const useRecommendations = (analysisId?: string) => {
     queryFn: async () => {
       if (!analysisId) return null;
       
-      const { data, error } = await supabase
-        .from("content_recommendations")
-        .select("*")
-        .eq("analysis_id", analysisId)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .single();
-        
-      if (error) {
-        if (error.code === 'PGRST116') {
-          // No recommendations found - not an error
-          return null;
+      try {
+        const { data, error } = await supabase
+          .from("content_recommendations")
+          .select("*")
+          .eq("analysis_id", analysisId)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .single();
+          
+        if (error) {
+          if (error.code === 'PGRST116') {
+            // No recommendations found - not an error
+            return null;
+          }
+          throw error;
         }
-        throw error;
+        
+        return data as ContentRecommendation;
+      } catch (error) {
+        console.error("Error fetching recommendations:", error);
+        return null;
       }
-      
-      return data as ContentRecommendation;
     },
     enabled: !!analysisId,
   });
@@ -121,22 +126,27 @@ export const useRecommendations = (analysisId?: string) => {
         throw new Error("User not authenticated");
       }
       
-      const { data, error } = await supabase
-        .from("recommendation_implementations")
-        .insert({
-          recommendation_id: recommendationId,
-          user_id: user.id,
-          implemented,
-          implementation_date: new Date().toISOString()
-        })
-        .select()
-        .single();
+      try {
+        const { data, error } = await supabase
+          .from("recommendation_implementations")
+          .insert({
+            recommendation_id: recommendationId,
+            user_id: user.id,
+            implemented,
+            implementation_date: new Date().toISOString()
+          })
+          .select()
+          .single();
+          
+        if (error) {
+          throw error;
+        }
         
-      if (error) {
+        return data;
+      } catch (error) {
+        console.error("Error tracking recommendation:", error);
         throw error;
       }
-      
-      return data;
     },
     onSuccess: () => {
       toast({
@@ -144,7 +154,7 @@ export const useRecommendations = (analysisId?: string) => {
         description: "Your implementation has been recorded",
       });
     },
-    onError: (error) => {
+    onError: (error: any) => {
       console.error("Error tracking recommendation:", error);
       toast({
         title: "Error",
