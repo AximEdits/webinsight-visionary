@@ -174,6 +174,91 @@ export type Database = {
           },
         ]
       }
+      competitor_analyses: {
+        Row: {
+          analysis_id: string | null
+          created_at: string
+          id: string
+          status: string
+          url: string
+          user_id: string
+        }
+        Insert: {
+          analysis_id?: string | null
+          created_at?: string
+          id?: string
+          status?: string
+          url: string
+          user_id: string
+        }
+        Update: {
+          analysis_id?: string | null
+          created_at?: string
+          id?: string
+          status?: string
+          url?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "competitor_analyses_analysis_id_fkey"
+            columns: ["analysis_id"]
+            isOneToOne: false
+            referencedRelation: "analyses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      competitor_analysis_results: {
+        Row: {
+          competitor_id: string | null
+          content_analysis: Json | null
+          content_score: number | null
+          content_structure: Json | null
+          created_at: string
+          id: string
+          readability_score: number | null
+          seo_score: number | null
+          swot_analysis: Json | null
+          top_keywords: string[] | null
+          unique_topics: string[] | null
+        }
+        Insert: {
+          competitor_id?: string | null
+          content_analysis?: Json | null
+          content_score?: number | null
+          content_structure?: Json | null
+          created_at?: string
+          id?: string
+          readability_score?: number | null
+          seo_score?: number | null
+          swot_analysis?: Json | null
+          top_keywords?: string[] | null
+          unique_topics?: string[] | null
+        }
+        Update: {
+          competitor_id?: string | null
+          content_analysis?: Json | null
+          content_score?: number | null
+          content_structure?: Json | null
+          created_at?: string
+          id?: string
+          readability_score?: number | null
+          seo_score?: number | null
+          swot_analysis?: Json | null
+          top_keywords?: string[] | null
+          unique_topics?: string[] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "competitor_analysis_results_competitor_id_fkey"
+            columns: ["competitor_id"]
+            isOneToOne: false
+            referencedRelation: "competitor_analyses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       content_recommendations: {
         Row: {
           analysis_id: string

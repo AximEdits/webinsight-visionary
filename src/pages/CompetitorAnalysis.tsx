@@ -7,6 +7,7 @@ import { Layout } from "@/components/Layout";
 import { CompetitorInputForm } from "@/components/competitors/CompetitorInputForm";
 import { CompetitorComparisonDashboard } from "@/components/competitors/CompetitorComparisonDashboard";
 import { CompetitorInsights } from "@/components/competitors/CompetitorInsights";
+import { CompetitorOpportunities } from "@/components/competitors/CompetitorOpportunities";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
 

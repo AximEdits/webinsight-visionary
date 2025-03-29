@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -6,7 +5,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Competitor, CompetitorAnalysisResult } from "@/hooks/useCompetitorAnalysis";
 import { AnalysisData } from "@/types/analysis";
 import { useAnalysis } from "@/hooks/useAnalysis";
-import { HeatMap, Heat, HeatMapLegend, Cell } from "recharts";
 import { ArrowUpRight, FileText, HelpCircle, Info, PlusCircle, Trophy } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -24,7 +22,7 @@ interface CompetitorOpportunitiesProps {
   competitorResults: CompetitorAnalysisResult[];
 }
 
-function CompetitorOpportunities({ 
+export function CompetitorOpportunities({ 
   competitors, 
   analysisData, 
   competitorResults 
@@ -320,5 +318,3 @@ function CompetitorOpportunities({
     </div>
   );
 }
-
-export { CompetitorOpportunities };

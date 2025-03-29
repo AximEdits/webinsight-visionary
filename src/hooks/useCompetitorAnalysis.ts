@@ -88,11 +88,16 @@ export const useCompetitorAnalysis = (analysisId?: string) => {
         contentScore: result.content_score,
         seoScore: result.seo_score,
         readabilityScore: result.readability_score,
-        topKeywords: result.top_keywords,
-        uniqueTopics: result.unique_topics,
-        contentStructure: result.content_structure,
-        contentAnalysis: result.content_analysis,
-        swotAnalysis: result.swot_analysis
+        topKeywords: result.top_keywords || [],
+        uniqueTopics: result.unique_topics || [],
+        contentStructure: result.content_structure || {},
+        contentAnalysis: result.content_analysis || {},
+        swotAnalysis: result.swot_analysis || {
+          strengths: [],
+          weaknesses: [],
+          opportunities: [],
+          threats: []
+        }
       })) as CompetitorAnalysisResult[];
     },
     enabled: !!analysisId && competitors.length > 0,

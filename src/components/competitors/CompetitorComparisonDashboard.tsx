@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -8,7 +7,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 import { AnalysisData } from "@/types/analysis";
 import { Competitor, CompetitorAnalysisResult } from "@/hooks/useCompetitorAnalysis";
 import { AlertTriangle, Trash2 } from "lucide-react";
-import { ContentScoreDisplay } from "@/components/recommendations/ContentScoreDisplay";
+import ContentScoreDisplay from "@/components/recommendations/ContentScoreDisplay";
 
 interface CompetitorComparisonDashboardProps {
   competitors: Competitor[];
@@ -25,9 +24,7 @@ export function CompetitorComparisonDashboard({
 }: CompetitorComparisonDashboardProps) {
   const [visualizationType, setVisualizationType] = useState<string>("radar");
 
-  // Create a data array for charts that includes your site and competitors
   const getChartData = () => {
-    // Start with your site's data if available
     const chartData = analysisData?.analysis_results?.[0]?.prioritized_insights ? [
       {
         name: "Your Site",
@@ -50,7 +47,6 @@ export function CompetitorComparisonDashboard({
       }
     ];
 
-    // Add competitor data
     competitors.forEach(competitor => {
       const result = competitorResults.find(r => r.competitorId === competitor.id);
       
@@ -70,7 +66,6 @@ export function CompetitorComparisonDashboard({
     return chartData;
   };
 
-  // Transform data for bar chart format
   const getBarChartData = () => {
     const metrics = ['content', 'seo', 'readability', 'engagement', 'structure'];
     const chartData = metrics.map(metric => {
@@ -276,7 +271,6 @@ export function CompetitorComparisonDashboard({
       </div>
       
       <div className="space-y-4">
-        {/* Your content score */}
         {analysisData?.analysis_results?.[0]?.result_data && (
           <Card>
             <CardHeader>
@@ -305,7 +299,6 @@ export function CompetitorComparisonDashboard({
           </Card>
         )}
         
-        {/* Competitor cards */}
         <div className="space-y-4">
           {competitors.map(competitor => renderCompetitorCard(competitor))}
         </div>
