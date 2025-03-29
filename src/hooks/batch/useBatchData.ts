@@ -6,23 +6,24 @@ import { BatchAnalysis } from "./types";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
-// Breaking the type inference chain with a more straightforward implementation
+// Explicitly define the fetch function with minimal type inference
 const fetchBatchAnalyses = async (userId?: string) => {
-  if (!userId) return [];
+  if (!userId) return [] as BatchAnalysis[];
   
-  const { data, error } = await supabase
+  // Use explicit typing with the raw query
+  const response = await supabase
     .from("analyses")
     .select("id, url, status, analysis_type, created_at")
     .eq("user_id", userId)
     .eq("is_batch", true)
     .order("created_at", { ascending: false });
     
-  if (error) {
-    throw new Error(`Failed to fetch batch analyses: ${error.message}`);
+  if (response.error) {
+    throw new Error(`Failed to fetch batch analyses: ${response.error.message}`);
   }
   
-  // Explicitly cast to the correct type to avoid deep inference
-  return (data || []) as BatchAnalysis[];
+  // Cast the result to avoid deep inference
+  return (response.data || []) as BatchAnalysis[];
 };
 
 export const useBatchData = () => {
@@ -30,7 +31,7 @@ export const useBatchData = () => {
   const { toast } = useToast();
   const [error, setError] = useState<Error | null>(null);
 
-  // Use the typed query function
+  // Use explicit typing for the query
   const batchAnalysesQuery = useQuery<BatchAnalysis[], Error>({
     queryKey: ["batch-analyses", user?.id],
     queryFn: async () => {
