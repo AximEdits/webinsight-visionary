@@ -1,10 +1,10 @@
 
-import React, { useEffect, useRef } from "react";
+import React from "react";
 
-const HeroIllustration = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
+const HeroIllustration: React.FC = () => {
+  const containerRef = React.useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  React.useEffect(() => {
     // Animation frames for the floating effect
     let animationFrameId: number;
     let startTime = Date.now();
