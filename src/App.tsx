@@ -13,6 +13,7 @@ import NotFound from "./pages/NotFound";
 import Teams from "./pages/Teams";
 import TeamDashboard from "./pages/TeamDashboard";
 import Exports from "./pages/Exports";
+import CompetitorAnalysis from "./pages/CompetitorAnalysis";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ const App = () => (
             <Route path="/teams" element={<Teams />} />
             <Route path="/teams/:teamId" element={<TeamDashboard />} />
             <Route path="/exports" element={<Exports />} />
+            <Route path="/competitors" element={<CompetitorAnalysis />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
