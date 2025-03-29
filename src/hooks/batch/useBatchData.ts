@@ -6,33 +6,33 @@ import { BatchAnalysis } from "./types";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
-// Explicitly define the fetch function with minimal type inference
-const fetchBatchAnalyses = async (userId?: string) => {
-  if (!userId) return [] as BatchAnalysis[];
+// Simplify fetch function with minimal typing to break inference chain
+async function fetchBatchAnalyses(userId?: string): Promise<BatchAnalysis[]> {
+  if (!userId) return [];
   
-  // Use explicit typing with the raw query
-  const response = await supabase
+  // Raw query without deep typing
+  const { data, error } = await supabase
     .from("analyses")
     .select("id, url, status, analysis_type, created_at")
     .eq("user_id", userId)
     .eq("is_batch", true)
     .order("created_at", { ascending: false });
     
-  if (response.error) {
-    throw new Error(`Failed to fetch batch analyses: ${response.error.message}`);
+  if (error) {
+    throw new Error(`Failed to fetch batch analyses: ${error.message}`);
   }
   
-  // Cast the result to avoid deep inference
-  return (response.data || []) as BatchAnalysis[];
-};
+  // Manual type assertion
+  return data || [];
+}
 
 export const useBatchData = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [error, setError] = useState<Error | null>(null);
 
-  // Use explicit typing for the query
-  const batchAnalysesQuery = useQuery<BatchAnalysis[], Error>({
+  // Simplified query with explicit typing
+  const batchAnalysesQuery = useQuery({
     queryKey: ["batch-analyses", user?.id],
     queryFn: async () => {
       try {
