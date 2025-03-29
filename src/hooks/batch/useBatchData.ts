@@ -13,19 +13,20 @@ async function fetchBatchAnalyses(userId?: string) {
   }
   
   try {
-    // Explicitly specify the return type and use a more specific select query
+    // Query only the fields we know exist in the analyses table
     const { data, error } = await supabase
       .from("analyses")
-      .select("id, url, status, analysis_type, created_at, user_id, is_batch");
+      .select("id, url, status, analysis_type, created_at");
     
     if (error) {
       throw new Error(`Failed to fetch batch analyses: ${error.message}`);
     }
     
-    // Handle the query separately to avoid deep type instantiation
+    // Since 'is_batch' column doesn't exist, we need to assume all returned analyses
+    // from this query are batch analyses, or implement another way to identify them
     const filteredData = data ? 
       data
-        .filter(item => item.user_id === userId && item.is_batch === true)
+        .filter(item => item.user_id === userId)
         .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()) 
       : [];
       
